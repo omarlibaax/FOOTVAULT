@@ -1,0 +1,116 @@
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Banknote, CreditCard } from 'lucide-react'
+import Field from '../components/Field.jsx'
+import OrderSummary from '../components/OrderSummary.jsx'
+import { Loading, Message } from '../components/States.jsx'
+import { useAuth } from '../context/AuthContext.jsx'
+import { useCart } from '../context/CartContext.jsx'
+import { useFetch } from '../hooks/useFetch.js'
+import { useForm } from '../hooks/useForm.js'
+import { useTitle } from '../hooks/useTitle.js'
+import { orderApi, paymentApi } from '../services/api.js'
+import { image, money } from '../services/format.js'
+
+export default function Checkout() {
+  useTitle('Checkout')
+  const { user } = useAuth()
+  const { cart, loading, setCart, clear } = useCart()
+  const methods = useFetch(() => paymentApi.methods())
+  const [leaving, setLeaving] = useState(false)
+  const navigate = useNavigate()
+  const { values, setValues, set, field, busy, submit } = useForm({
+    full_name: '', email: '', phone: '', country: '', city: '', address: '', payment_method: 'cod',
+  })
+
+  useEffect(() => {
+    if (user) setValues((v) => ({ ...v, full_name: v.full_name || user.full_name, email: v.email || user.email, phone: v.phone || user.phone }))
+  }, [user, setValues])
+
+  if (loading || leaving) return <Loading label={leaving ? 'Opening your order' : 'Loading'} />
+  if (!cart.items.length) {
+    return <Message title="Your cart is empty" text="Add a jersey before checking out."><Link className="btn-lime" to="/shop">Shop jerseys</Link></Message>
+  }
+
+  const placeOrder = submit(async (form) => {
+    try {
+      const result = await orderApi.create({
+        ...form,
+        expected_total: cart.total,
+        ...(user ? {} : { items: cart.items.map(({ product_id, size, quantity }) => ({ product_id, size, quantity })) }),
+      })
+      setLeaving(true)
+      clear()
+      if (result.payment_url) window.location.assign(result.payment_url)
+      else navigate(`/order/${result.order.id}`, { replace: true, state: { placed: true } })
+    } catch (error) {
+      if (error.data?.items) setCart(error.data) // new prices or stock from the server
+      throw error
+    }
+  })
+
+  const options = [
+    ['cod', 'Cash on Delivery', 'Pay in cash when the jersey arrives.', Banknote],
+    ...(methods.data?.online ? [['online', 'Pay online', 'You will pay by card on Stripe’s secure page.', CreditCard]] : []),
+  ]
+  const blocked = cart.items.some((l) => l.problem)
+
+  return (
+    <div className="wrap py-8 md:py-12">
+      <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">Checkout</h1>
+      {!user && <p className="mt-2 text-mute">Have an account? <Link className="link" to="/login" state={{ from: '/checkout' }}>Sign in</Link> to keep this order in your history.</p>}
+      <form onSubmit={placeOrder} noValidate className="mt-8 gap-12 lg:flex lg:items-start">
+        <div className="flex-1 space-y-10">
+          <section aria-labelledby="contact">
+            <h2 id="contact" className="mb-4 text-xl font-semibold">Contact</h2>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field className="sm:col-span-2" label="Full name" autoComplete="name" {...field('full_name')} />
+              <Field label="Email address" type="email" autoComplete="email" {...field('email')} />
+              <Field label="Phone number" type="tel" autoComplete="tel" {...field('phone')} />
+            </div>
+          </section>
+          <section aria-labelledby="delivery">
+            <h2 id="delivery" className="mb-4 text-xl font-semibold">Delivery</h2>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Country" autoComplete="country-name" {...field('country')} />
+              <Field label="City" autoComplete="address-level2" {...field('city')} />
+              <Field className="sm:col-span-2" label="Delivery address" autoComplete="street-address" hint="Street, building and apartment" {...field('address')} />
+            </div>
+          </section>
+          <fieldset>
+            <legend className="mb-4 text-xl font-semibold">Payment</legend>
+            <div className="space-y-3">
+              {options.map(([value, label, text, Icon]) => (
+                <label key={value} className={`flex cursor-pointer items-center gap-4 rounded-sm border p-4 transition-colors ${values.payment_method === value ? 'border-lime bg-panel' : 'border-line hover:border-faint'}`}>
+                  <input type="radio" name="payment_method" value={value} checked={values.payment_method === value} onChange={() => set('payment_method', value)} className="h-4 w-4 accent-lime" />
+                  <span className="flex-1"><span className="block font-semibold">{label}</span><span className="text-sm text-mute">{text}</span></span>
+                  <Icon size={22} strokeWidth={1.5} className="text-mute" aria-hidden />
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+
+        <section aria-labelledby="summary" className="card mt-10 p-5 lg:sticky lg:top-24 lg:mt-0 lg:w-[400px]">
+          <h2 id="summary" className="text-lg font-semibold">Order summary</h2>
+          <ul className="my-4 divide-y divide-line border-y border-line">
+            {cart.items.map((l) => (
+              <li key={`${l.product_id}-${l.size}`} className="flex items-center gap-3 py-3">
+                <img src={image(l.image)} alt="" className="h-16 w-16 shrink-0 object-cover" />
+                <div className="min-w-0 flex-1 text-sm">
+                  <p className="font-medium">{l.product_name}</p>
+                  <p className="text-mute">Size {l.size}, quantity {l.quantity}</p>
+                  {l.problem && <p className="text-danger">{l.problem}</p>}
+                </div>
+                <p className="shrink-0 text-sm tabular-nums">{money(l.line_total)}</p>
+              </li>
+            ))}
+          </ul>
+          <OrderSummary subtotal={cart.subtotal} shipping={cart.shipping} total={cart.total} />
+          <button className="btn-lime mt-5 w-full" disabled={busy || blocked}>{busy ? 'Placing order…' : values.payment_method === 'online' ? 'Continue to payment' : 'Place order'}</button>
+          <Link to="/cart" className="mt-3 block py-2 text-center text-sm text-mute hover:text-white">Edit cart</Link>
+        </section>
+      </form>
+    </div>
+  )
+}

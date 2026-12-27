@@ -1,0 +1,13 @@
+# Serves the built React app and the PHP API from the same folder.
+Options -Indexes
+DirectoryIndex index.html index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Real files, the API and uploads are served as they are
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_URI} /(api|uploads)/
+    RewriteRule ^ - [L]
+    # Every other address is a page of the React app
+    RewriteRule ^ index.html [L]
+</IfModule>
