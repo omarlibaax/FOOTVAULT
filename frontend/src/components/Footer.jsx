@@ -2,8 +2,8 @@ import { Link } from 'react-router-dom'
 import Logo from './Logo.jsx'
 
 const GROUPS = [
-  ['Shop', [['All jerseys', '/shop'], ['Clubs', '/shop?team=club'], ['National teams', '/shop?team=national'], ['Sale', '/shop?sale=1']]],
-  ['Orders', [['Track an order', '/track'], ['Your cart', '/cart'], ['Your account', '/account']]],
+  ['Shop', [['All products', '/shop'], ['Jerseys', '/shop?type=Jersey'], ['Clubs', '/shop?team=club'], ['National teams', '/shop?team=national'], ['Boots', '/shop?category=Football+Boots'], ['Referee equipment', '/shop?category=Referee+Equipment'], ['Sale', '/shop?sale=1']]],
+  ['Orders', [['Track an order', '/track'], ['Your cart', '/cart'], ['Your wishlist', '/account/wishlist'], ['Your account', '/account']]],
 ]
 
 export default function Footer() {
@@ -13,7 +13,7 @@ export default function Footer() {
         <div className="flex flex-col justify-between gap-10 border-t border-line py-12 md:flex-row">
           <div className="max-w-xs">
             <Logo />
-            <p className="mt-4 text-sm text-mute">Football jerseys from the world’s biggest clubs and national teams.</p>
+            <p className="mt-4 text-sm text-mute">Football jerseys, boots, referee equipment and training gear.</p>
           </div>
           <div className="flex gap-16">
             {GROUPS.map(([title, links]) => (
@@ -26,7 +26,7 @@ export default function Footer() {
             ))}
           </div>
         </div>
-        <p className="border-t border-line py-6 text-[13px] text-faint">© {new Date().getFullYear()} FOOTVAULT</p>
+        <p className="border-t border-line py-6 text-[13px] text-faint">© {new Date().getFullYear()} KICKZONE. University course demonstration: EVC Plus Demo and Waafi Demo payments are simulated and no real money is taken.</p>
       </div>
     </footer>
   )

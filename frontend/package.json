@@ -14,8 +14,10 @@
     "@fontsource-variable/hanken-grotesk": "^5.3.1",
     "@fontsource/syncopate": "^5.3.1",
     "axios": "^1.23.0",
+    "chart.js": "^4.6.4",
     "lucide-react": "^0.460.0",
     "react": "^18.3.1",
+    "react-chartjs-2": "^5.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.30.6"
   },

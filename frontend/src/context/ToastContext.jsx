@@ -24,7 +24,7 @@ export function ToastProvider({ children }) {
       {children}
       <div aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-4 z-[70] flex flex-col items-center gap-2 sm:inset-x-auto sm:right-6 sm:items-end">
         {toasts.map((t) => (
-          <div key={t.id} className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-sm border border-line bg-raised p-3.5 text-sm shadow-xl shadow-black/50">
+          <div key={t.id} className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-sm border border-line bg-raised p-3.5 text-sm shadow-xl shadow-black/15 dark:shadow-black/50">
             {t.kind === 'error'
               ? <CircleAlert size={18} className="mt-0.5 shrink-0 text-danger" aria-hidden />
               : <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-lime" aria-hidden />}

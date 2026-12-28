@@ -10,12 +10,14 @@ import { useFetch } from '../hooks/useFetch.js'
 import { useTitle } from '../hooks/useTitle.js'
 import { productApi } from '../services/api.js'
 
-function heading(params) {
+function heading(params, categoryName) {
   if (params.get('sale') === '1') return 'Sale'
   if (params.get('badge') === 'New') return 'New arrivals'
+  if (params.get('category')) return categoryName || 'Products'
   if (params.get('team') === 'club') return 'Club jerseys'
   if (params.get('team') === 'national') return 'National team jerseys'
-  return 'All jerseys'
+  if (params.get('type') === 'Jersey') return 'Jerseys'
+  return 'All products'
 }
 
 export default function Shop() {
@@ -26,9 +28,10 @@ export default function Shop() {
   const query = Object.fromEntries([...params].filter(([k]) => k !== 'filters'))
   const key = JSON.stringify(query)
 
-  const filters = useFetch(() => productApi.filters())
+  const filters = useFetch(() => productApi.filters({ category: params.get('category') || undefined, type: params.get('type') || undefined }), [params.get('category'), params.get('type')])
   const { data, error, loading, reload } = useFetch(() => productApi.list({ ...query, per_page: 12 }), [key])
-  const title = heading(params)
+  const findCategory = (value) => filters.data?.categories.find((c) => String(c.id) === value || c.category_name === value)
+  const title = heading(params, findCategory(params.get('category'))?.category_name)
   useTitle(title)
   useEffect(() => { setTerm(params.get('search') || '') }, [params])
 
@@ -43,8 +46,8 @@ export default function Shop() {
     top.current?.scrollIntoView({ block: 'start' })
   }
 
-  const labels = { search: 'Search', club: null, season: 'Season', size: 'Size', min_price: 'From $', max_price: 'Up to $', category: 'Category' }
-  const categoryName = (id) => filters.data?.categories.find((c) => String(c.id) === id)?.category_name || id
+  const labels = { search: 'Search', type: null, league: null, brand: null, club: null, surface: 'Surface', season: 'Season', size: 'Size', min_price: 'From $', max_price: 'Up to $', category: 'Category' }
+  const categoryName = (id) => findCategory(id)?.category_name || id
   const chips = Object.keys(labels).flatMap((k) => {
     const raw = params.get(k)
     if (!raw) return []
@@ -62,15 +65,16 @@ export default function Shop() {
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">{title}</h1>
-          <p className="mt-1 text-mute" aria-live="polite">{total === undefined ? '\u00a0' : `${total} jersey${total === 1 ? '' : 's'}`}</p>
+          <p className="mt-1 text-mute" aria-live="polite">{total === undefined ? '\u00a0' : `${total} product${total === 1 ? '' : 's'}`}</p>
         </div>
         <div className="flex gap-3">
           <form role="search" className="relative min-w-0 flex-1 md:w-64" onSubmit={(e) => { e.preventDefault(); change({ search: term.trim() }) }}>
             <Search size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-faint" aria-hidden />
-            <input className="input !pl-10" type="search" value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Search by name" aria-label="Search jerseys by name" />
+            <input className="input !pl-10" type="search" value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Search name, team or brand" aria-label="Search by name, team or brand" />
           </form>
           <select className="input !w-auto min-w-0" aria-label="Sort by" value={params.get('sort') || 'newest'} onChange={(e) => change({ sort: e.target.value === 'newest' ? '' : e.target.value })}>
             <option value="newest">Newest</option>
+            <option value="popular">Most popular</option>
             <option value="price_asc">Price: low to high</option>
             <option value="price_desc">Price: high to low</option>
           </select>
@@ -93,8 +97,8 @@ export default function Shop() {
         <div className="min-w-0 flex-1">
           {error ? <LoadError error={error} retry={reload} />
             : total === 0 ? (
-              <Message title="No jerseys match these filters" text="Remove a filter or search for another club or country.">
-                <button className="btn-line" onClick={() => setParams({})}>Show all jerseys</button>
+              <Message title="No products match these filters" text="Remove a filter or search for another team or brand.">
+                <button className="btn-line" onClick={() => setParams({})}>Show all products</button>
               </Message>
             ) : (
               <>
@@ -106,7 +110,7 @@ export default function Shop() {
       </div>
       <Drawer open={open} onClose={() => setOpen(false)} title="Filters">
         {panel}
-        <button className="btn-lime sticky bottom-4 w-full" onClick={() => setOpen(false)}>Show {total ?? ''} jerseys</button>
+        <button className="btn-lime sticky bottom-4 w-full" onClick={() => setOpen(false)}>Show {total ?? ''} products</button>
       </Drawer>
     </div>
   )

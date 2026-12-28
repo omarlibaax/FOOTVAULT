@@ -1,5 +1,19 @@
 <?php
 const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
+const TEAM_TYPES = ['club', 'national'];
+const KIT_TYPES = ['Home', 'Away', 'Third', 'Training', 'Goalkeeper'];
+const SURFACES = ['FG', 'AG', 'SG', 'TF', 'IC'];
+
+/** S to XXL first, then numbers ("EU 40" before "EU 42.5"), then anything else by name. */
+function compare_sizes(string $a, string $b): int
+{
+    $rank = function (string $s): array {
+        $i = array_search($s, SIZES, true);
+        if ($i !== false) return [0, $i, $s];
+        return preg_match('/\d+(\.\d+)?/', $s, $m) ? [1, (float) $m[0], $s] : [2, 0, $s];
+    };
+    return $rank($a) <=> $rank($b);
+}
 const MAX_PER_LINE = 10;
 
 /** Decoded JSON request body. */

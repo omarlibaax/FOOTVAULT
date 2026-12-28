@@ -4,7 +4,5 @@
 return [
     'db_user' => 'root',
     'db_pass' => '',
-    'app_url' => 'http://localhost/footvault',
-    'stripe_secret_key'     => '', // Stripe Dashboard > Developers > API keys
-    'stripe_webhook_secret' => '', // Stripe Dashboard > Developers > Webhooks
+    'app_url' => 'http://localhost/footvault-shop',
 ];

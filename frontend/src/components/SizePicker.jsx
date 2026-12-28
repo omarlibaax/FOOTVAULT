@@ -1,11 +1,9 @@
-import { SIZES } from '../services/format.js'
-
-/** All five sizes are shown; the ones without stock cannot be chosen. */
+/** Every size the product comes in is shown; the ones without stock cannot be chosen. */
 export default function SizePicker({ sizes, value, onChange, small, label = 'Size' }) {
   const stock = Object.fromEntries(sizes.map((s) => [s.size, s.stock]))
   return (
     <div role="group" aria-label={label} className={`flex flex-wrap ${small ? 'gap-1.5 sm:gap-2' : 'gap-2.5'}`}>
-      {SIZES.map((size) => {
+      {sizes.map(({ size }) => {
         const out = !stock[size]
         return (
           <button

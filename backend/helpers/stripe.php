@@ -2,11 +2,13 @@
 /** Small Stripe Checkout client. Card details are typed on Stripe's page and never reach this server. */
 function stripe_enabled(): bool
 {
-    return config('stripe_secret_key') !== '';
+    // The course project runs in demo mode: real payment services stay off, even if a key is present.
+    return !config('demo_mode') && config('stripe_secret_key') !== '';
 }
 
 function stripe_request(string $method, string $path, array $params = []): array
 {
+    if (!stripe_enabled()) throw new RuntimeException('Real payments are turned off.');
     $ch = curl_init(rtrim(config('stripe_api_base'), '/') . $path);
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
@@ -35,7 +37,7 @@ function stripe_start_checkout(array $order): string
         'quantity' => $i['quantity'],
         'price_data' => [
             'currency' => config('currency'), 'unit_amount' => $cents($i['unit_price']),
-            'product_data' => ['name' => $i['product_name'] . ' (size ' . $i['size'] . ')'],
+            'product_data' => ['name' => $i['product_name'] . ' (' . trim($i['color'] . ' ' . $i['size']) . ')'],
         ],
     ], $order['items']);
     if ($order['shipping_fee'] > 0) {
@@ -76,11 +78,12 @@ function apply_stripe_session(array $session): void
         $amountOk = (int) $session['amount_total'] === (int) round($order['total_amount'] * 100)
             && strtolower($session['currency'] ?? '') === strtolower(config('currency'));
         if (!$amountOk) {
-            error_log("[FOOTVAULT] Stripe amount does not match order {$order['order_number']}; left unpaid for review.");
+            error_log("[KICKZONE] Stripe amount does not match order {$order['order_number']}; left unpaid for review.");
         } elseif (!in_array($payment['payment_status'], ['paid', 'refunded'], true)) {
             query("UPDATE payments SET payment_status = 'paid' WHERE id = ?", [$payment['id']]);
-            query("UPDATE orders SET payment_status = 'paid', order_status = IF(order_status = 'pending', 'confirmed', order_status) WHERE id = ?", [$orderId]);
-            if ($order['order_status'] === 'cancelled') error_log("[FOOTVAULT] Cancelled order {$order['order_number']} was paid; refund it in Stripe.");
+            query("UPDATE orders SET payment_status = 'paid' WHERE id = ?", [$orderId]);
+            if ($order['order_status'] === 'pending') set_order_status((int) $orderId, 'confirmed', 'Payment received.');
+            if ($order['order_status'] === 'cancelled') error_log("[KICKZONE] Cancelled order {$order['order_number']} was paid; refund it in Stripe.");
         }
     } elseif (($session['status'] ?? '') === 'expired' && $payment['payment_status'] === 'pending') {
         query("UPDATE payments SET payment_status = 'failed' WHERE id = ?", [$payment['id']]);

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Banknote, CreditCard } from 'lucide-react'
+import { Banknote, CreditCard, Smartphone } from 'lucide-react'
+import DemoBadge from '../components/DemoBadge.jsx'
 import Field from '../components/Field.jsx'
 import OrderSummary from '../components/OrderSummary.jsx'
 import { Loading, Message } from '../components/States.jsx'
@@ -10,7 +11,7 @@ import { useFetch } from '../hooks/useFetch.js'
 import { useForm } from '../hooks/useForm.js'
 import { useTitle } from '../hooks/useTitle.js'
 import { orderApi, paymentApi } from '../services/api.js'
-import { image, money } from '../services/format.js'
+import { image, isDemo, money, variantText } from '../services/format.js'
 
 export default function Checkout() {
   useTitle('Checkout')
@@ -29,7 +30,7 @@ export default function Checkout() {
 
   if (loading || leaving) return <Loading label={leaving ? 'Opening your order' : 'Loading'} />
   if (!cart.items.length) {
-    return <Message title="Your cart is empty" text="Add a jersey before checking out."><Link className="btn-lime" to="/shop">Shop jerseys</Link></Message>
+    return <Message title="Your cart is empty" text="Add a product before checking out."><Link className="btn-lime" to="/shop">Go to the shop</Link></Message>
   }
 
   const placeOrder = submit(async (form) => {
@@ -37,11 +38,12 @@ export default function Checkout() {
       const result = await orderApi.create({
         ...form,
         expected_total: cart.total,
-        ...(user ? {} : { items: cart.items.map(({ product_id, size, quantity }) => ({ product_id, size, quantity })) }),
+        ...(user ? {} : { items: cart.items.map(({ product_id, color, size, quantity }) => ({ product_id, color, size, quantity })) }),
       })
       setLeaving(true)
       clear()
       if (result.payment_url) window.location.assign(result.payment_url)
+      else if (isDemo(form.payment_method)) navigate(`/pay/${result.order.id}`, { replace: true })
       else navigate(`/order/${result.order.id}`, { replace: true, state: { placed: true } })
     } catch (error) {
       if (error.data?.items) setCart(error.data) // new prices or stock from the server
@@ -50,7 +52,8 @@ export default function Checkout() {
   })
 
   const options = [
-    ['cod', 'Cash on Delivery', 'Pay in cash when the jersey arrives.', Banknote],
+    ['cod', 'Cash on Delivery', 'Pay in cash when your order arrives.', Banknote],
+    ...Object.entries(methods.data?.demo || {}).map(([value, label]) => [value, label, 'Simulated mobile money. No real payment is made.', Smartphone]),
     ...(methods.data?.online ? [['online', 'Pay online', 'You will pay by card on Stripe’s secure page.', CreditCard]] : []),
   ]
   const blocked = cart.items.some((l) => l.problem)
@@ -83,7 +86,7 @@ export default function Checkout() {
               {options.map(([value, label, text, Icon]) => (
                 <label key={value} className={`flex cursor-pointer items-center gap-4 rounded-sm border p-4 transition-colors ${values.payment_method === value ? 'border-lime bg-panel' : 'border-line hover:border-faint'}`}>
                   <input type="radio" name="payment_method" value={value} checked={values.payment_method === value} onChange={() => set('payment_method', value)} className="h-4 w-4 accent-lime" />
-                  <span className="flex-1"><span className="block font-semibold">{label}</span><span className="text-sm text-mute">{text}</span></span>
+                  <span className="flex-1"><span className="block font-semibold">{label} {isDemo(value) && <DemoBadge />}</span><span className="text-sm text-mute">{text}</span></span>
                   <Icon size={22} strokeWidth={1.5} className="text-mute" aria-hidden />
                 </label>
               ))}
@@ -95,11 +98,11 @@ export default function Checkout() {
           <h2 id="summary" className="text-lg font-semibold">Order summary</h2>
           <ul className="my-4 divide-y divide-line border-y border-line">
             {cart.items.map((l) => (
-              <li key={`${l.product_id}-${l.size}`} className="flex items-center gap-3 py-3">
+              <li key={`${l.product_id}-${l.color}-${l.size}`} className="flex items-center gap-3 py-3">
                 <img src={image(l.image)} alt="" className="h-16 w-16 shrink-0 object-cover" />
                 <div className="min-w-0 flex-1 text-sm">
                   <p className="font-medium">{l.product_name}</p>
-                  <p className="text-mute">Size {l.size}, quantity {l.quantity}</p>
+                  <p className="text-mute">{variantText(l)}, quantity {l.quantity}</p>
                   {l.problem && <p className="text-danger">{l.problem}</p>}
                 </div>
                 <p className="shrink-0 text-sm tabular-nums">{money(l.line_total)}</p>
@@ -107,7 +110,7 @@ export default function Checkout() {
             ))}
           </ul>
           <OrderSummary subtotal={cart.subtotal} shipping={cart.shipping} total={cart.total} />
-          <button className="btn-lime mt-5 w-full" disabled={busy || blocked}>{busy ? 'Placing order…' : values.payment_method === 'online' ? 'Continue to payment' : 'Place order'}</button>
+          <button className="btn-lime mt-5 w-full" disabled={busy || blocked}>{busy ? 'Placing order…' : values.payment_method === 'online' ? 'Continue to payment' : isDemo(values.payment_method) ? 'Continue to demo payment' : 'Place order'}</button>
           <Link to="/cart" className="mt-3 block py-2 text-center text-sm text-mute hover:text-white">Edit cart</Link>
         </section>
       </form>

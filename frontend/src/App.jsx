@@ -10,12 +10,15 @@ import ProductDetails from './pages/ProductDetails.jsx'
 import Cart from './pages/Cart.jsx'
 import Checkout from './pages/Checkout.jsx'
 import Order from './pages/Order.jsx'
+import DemoPayment from './pages/DemoPayment.jsx'
 import TrackOrder from './pages/TrackOrder.jsx'
 import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
 import NotFound from './pages/NotFound.jsx'
 import Profile from './pages/account/Profile.jsx'
 import Password from './pages/account/Password.jsx'
+import Wishlist from './pages/account/Wishlist.jsx'
+import Notifications from './pages/account/Notifications.jsx'
 import MyOrders from './pages/account/MyOrders.jsx'
 
 // Customers never download the admin code
@@ -33,11 +36,14 @@ export default function App() {
           <Route path="cart" element={<Cart />} />
           <Route path="checkout" element={<Checkout />} />
           <Route path="order/:id" element={<Order />} />
+          <Route path="pay/:id" element={<DemoPayment />} />
           <Route path="track" element={<TrackOrder />} />
           <Route path="login" element={<Login />} />
           <Route path="register" element={<Register />} />
           <Route path="account" element={<ProtectedRoute><AccountLayout /></ProtectedRoute>}>
             <Route index element={<MyOrders />} />
+            <Route path="notifications" element={<Notifications />} />
+            <Route path="wishlist" element={<Wishlist />} />
             <Route path="profile" element={<Profile />} />
             <Route path="password" element={<Password />} />
           </Route>

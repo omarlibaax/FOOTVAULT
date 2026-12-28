@@ -15,6 +15,6 @@ try {
     $open = ($session['status'] ?? '') === 'open' && !empty($session['url']);
     json_ok(['payment_url' => $open ? $session['url'] : stripe_start_checkout($order)]);
 } catch (RuntimeException $e) {
-    error_log('[FOOTVAULT] ' . $e->getMessage());
+    error_log('[KICKZONE] ' . $e->getMessage());
     json_error('The payment service is not answering. Try again in a moment.', 502);
 }

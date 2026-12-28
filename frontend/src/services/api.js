@@ -62,7 +62,7 @@ export const authApi = {
 
 export const productApi = {
   list: (params) => get('products/index.php', params),
-  filters: () => get('products/filters.php'),
+  filters: (params) => get('products/filters.php', params),
   show: (id) => get('products/show.php', { id }),
   create: (form) => http.post('products/create.php', form),
   update: (form) => http.put('products/update.php', form),
@@ -72,6 +72,17 @@ export const productApi = {
     body.append('image', file)
     return data(http.post('products/upload-image.php', body))
   },
+}
+
+export const wishlistApi = {
+  list: () => get('wishlist/index.php'),
+  add: (id) => http.post('wishlist/add.php', { product_id: id }),
+  remove: (id) => http.delete('wishlist/remove.php', { params: { product_id: id } }),
+}
+
+export const reviewApi = {
+  save: (form) => http.post('reviews/save.php', form),
+  remove: (id) => http.delete('reviews/delete.php', { params: { id } }),
 }
 
 export const categoryApi = {
@@ -95,10 +106,16 @@ export const orderApi = {
   list: (params) => get('orders/index.php', params),
   show: (id) => get('orders/show.php', { id }),
   track: (form) => data(http.post('orders/track.php', form)),
-  updateStatus: (id, status) => http.put('orders/update-status.php', { id, order_status: status }),
+  updateStatus: (id, status, note = '') => http.put('orders/update-status.php', { id, order_status: status, note }),
+}
+
+export const notificationApi = {
+  list: () => get('notifications/index.php'),
+  read: (body) => data(http.put('notifications/read.php', body)),
 }
 
 export const paymentApi = {
+  demo: (form) => http.post('payments/demo.php', form),
   methods: () => get('payments/methods.php'),
   start: (orderId) => data(http.post('payments/start.php', { order_id: orderId })),
   verify: (orderId) => data(http.post('payments/verify.php', { order_id: orderId })),

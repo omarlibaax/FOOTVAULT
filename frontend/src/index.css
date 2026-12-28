@@ -3,7 +3,21 @@
 @tailwind utilities;
 
 @layer base {
-  html { @apply bg-ink; color-scheme: dark; scrollbar-gutter: stable; }
+  :root {
+    --ink: 11 13 13; --panel: 17 20 21; --raised: 23 27 28; --tile: 12 14 14; --line: 38 43 45;
+    --fg: 255 255 255; --mute: 163 171 173; --faint: 127 136 138;
+    --accent: 168 255 96; --danger: 255 133 118; --warn: 255 203 92;
+    --glow: #26302B;
+    color-scheme: dark;
+  }
+  [data-theme='light'] {
+    --ink: 246 247 245; --panel: 255 255 255; --raised: 235 238 233; --tile: 255 255 255; --line: 212 218 210;
+    --fg: 17 22 20; --mute: 79 88 84; --faint: 98 107 103;
+    --accent: 47 107 8; --danger: 179 38 30; --warn: 133 84 0;
+    --glow: #DDE5D8;
+    color-scheme: light;
+  }
+  html { @apply bg-ink; scrollbar-gutter: stable; }
   body { @apply bg-ink font-sans text-[15px] leading-relaxed text-white antialiased; }
   h1, h2, h3 { @apply leading-tight; text-wrap: balance; }
   :focus-visible { @apply outline-none ring-2 ring-lime ring-offset-2 ring-offset-ink; }
@@ -14,10 +28,10 @@
   .wrap { @apply mx-auto w-full max-w-[1360px] px-4 sm:px-6 lg:px-10; }
 
   .btn { @apply inline-flex min-h-11 items-center justify-center gap-3 rounded-sm px-5 text-sm font-semibold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50; }
-  .btn-lime { @apply btn bg-lime text-ink enabled:hover:bg-white; }
-  a.btn-lime { @apply hover:bg-white; }
+  .btn-lime { @apply btn bg-lime text-ink enabled:hover:bg-white enabled:hover:text-page; }
+  a.btn-lime { @apply hover:bg-white hover:text-page; }
   .btn-line { @apply btn border border-line text-white hover:border-white; }
-  .btn-danger { @apply btn border border-danger/50 text-danger hover:bg-danger hover:text-ink; }
+  .btn-danger { @apply btn border border-danger/50 text-danger hover:bg-danger hover:text-page; }
   .btn-sm { @apply min-h-9 px-3 text-[13px]; }
   .icon-btn { @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-sm text-white transition-colors hover:text-lime disabled:opacity-40 max-[359px]:w-9; }
   .link { @apply font-medium text-lime underline-offset-4 hover:underline; }
@@ -36,6 +50,7 @@
     mask-image: linear-gradient(to right, transparent, #000 16%, #000 80%, transparent);
     -webkit-mask-image: linear-gradient(to right, transparent, #000 16%, #000 80%, transparent);
   }
+  .hero-glow { background: radial-gradient(closest-side, var(--glow), transparent); }
   .no-bar { scrollbar-width: none; }
   .no-bar::-webkit-scrollbar { display: none; }
 }

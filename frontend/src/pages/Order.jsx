@@ -8,6 +8,7 @@ import { useToast } from '../context/ToastContext.jsx'
 import { useFetch } from '../hooks/useFetch.js'
 import { useTitle } from '../hooks/useTitle.js'
 import { orderApi, paymentApi } from '../services/api.js'
+import { isDemo } from '../services/format.js'
 
 /** Order confirmation, details and tracking, for customers and guests. */
 export default function Order() {
@@ -21,7 +22,16 @@ export default function Order() {
   const checked = useRef(false)
   const order = data?.order
   useTitle(order ? `Order ${order.order_number}` : 'Order')
+  const unpaid = order && order.payment_method !== 'cod' && order.payment_status === 'pending' && order.order_status !== 'cancelled'
+  const moving = order && !['delivered', 'cancelled'].includes(order.order_status)
   const unpaidOnline = order?.payment_method === 'online' && order.payment_status === 'pending' && order.order_status !== 'cancelled'
+
+  // Pick up new delivery steps while the page is open and in view.
+  useEffect(() => {
+    if (!moving) return undefined
+    const timer = setInterval(() => { if (!document.hidden) orderApi.show(id).then(setData).catch(() => {}) }, 15000)
+    return () => clearInterval(timer)
+  }, [moving, id, setData])
 
   // Back from Stripe: the server asks Stripe whether the payment went through.
   useEffect(() => {
@@ -59,10 +69,12 @@ export default function Order() {
           </div>
         </div>
       )}
-      {unpaidOnline && (
+      {unpaid && (
         <div role="status" className="mb-8 flex flex-col items-start justify-between gap-4 border border-warn/50 p-5 sm:flex-row sm:items-center">
-          <p><strong className="block">Payment not completed</strong><span className="text-mute">Your jerseys are reserved. Finish the payment to confirm the order.</span></p>
-          <button className="btn-lime shrink-0" onClick={pay} disabled={busy}>Pay now</button>
+          <p><strong className="block">Payment not completed</strong><span className="text-mute">Your items are reserved. Finish the payment to confirm the order.</span></p>
+          {isDemo(order.payment_method)
+            ? <Link className="btn-lime shrink-0" to={`/pay/${order.id}`}>Pay now (demo)</Link>
+            : <button className="btn-lime shrink-0" onClick={pay} disabled={busy}>Pay now</button>}
         </div>
       )}
       <h1 className="text-2xl font-semibold tracking-tight">Order {order.order_number}</h1>

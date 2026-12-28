@@ -10,7 +10,7 @@ if ($order['payment_method'] === 'online' && $order['payment_status'] === 'pendi
     try {
         refresh_stripe_payment($order['id']);
     } catch (RuntimeException $e) {
-        error_log('[FOOTVAULT] ' . $e->getMessage());
+        error_log('[KICKZONE] ' . $e->getMessage());
         json_error('The payment could not be checked yet. Try again in a moment.', 502);
     }
 }

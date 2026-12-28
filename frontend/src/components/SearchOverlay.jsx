@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Search, X } from 'lucide-react'
 import { productApi } from '../services/api.js'
-import { image, jerseyLine, money } from '../services/format.js'
+import { image, money, productLine, productTitle } from '../services/format.js'
 
 export default function SearchOverlay({ onClose }) {
   const [term, setTerm] = useState('')
@@ -36,24 +36,24 @@ export default function SearchOverlay({ onClose }) {
         <div className="wrap py-6">
           <form onSubmit={submit} role="search" className="flex items-center gap-3 border-b border-faint focus-within:border-lime">
             <Search size={20} className="text-faint" aria-hidden />
-            <input autoFocus value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Search a club, country or jersey" aria-label="Search jerseys" className="h-12 min-w-0 flex-1 bg-transparent text-lg placeholder:text-faint focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0" />
+            <input autoFocus value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Search a team, brand or product" aria-label="Search products" className="h-12 min-w-0 flex-1 bg-transparent text-lg placeholder:text-faint focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0" />
             <button type="button" className="icon-btn" onClick={onClose} aria-label="Close search"><X size={20} /></button>
           </form>
           {found && (
             <div className="mt-4">
-              {found.products.length === 0 && <p className="py-3 text-mute">No jerseys match “{term.trim()}”. Try a club or country name.</p>}
+              {found.products.length === 0 && <p className="py-3 text-mute">No products match “{term.trim()}”. Try a team or brand name.</p>}
               <ul>
                 {found.products.map((p) => (
                   <li key={p.id}>
                     <Link to={`/product/${p.id}`} className="flex items-center gap-4 rounded-sm p-2 hover:bg-raised">
                       <img src={image(p.main_image)} alt="" className="h-12 w-12 rounded-sm object-cover" />
-                      <span className="min-w-0 flex-1"><span className="block truncate font-medium">{p.club_name}</span><span className="text-[13px] text-mute">{jerseyLine(p)}</span></span>
+                      <span className="min-w-0 flex-1"><span className="block truncate font-medium">{productTitle(p)}</span><span className="text-[13px] text-mute">{productLine(p)}</span></span>
                       <span className="text-lime">{money(p.final_price)}</span>
                     </Link>
                   </li>
                 ))}
               </ul>
-              {found.pagination.total > 5 && <button onClick={submit} className="link mt-3 px-2">See all {found.pagination.total} jerseys</button>}
+              {found.pagination.total > 5 && <button onClick={submit} className="link mt-3 px-2">See all {found.pagination.total} products</button>}
             </div>
           )}
         </div>

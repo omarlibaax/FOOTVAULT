@@ -3,6 +3,7 @@ require __DIR__ . '/../../helpers/bootstrap.php';
 require __DIR__ . '/../../helpers/cart.php';
 require __DIR__ . '/../../helpers/orders.php';
 require __DIR__ . '/../../helpers/stripe.php';
+require __DIR__ . '/../../helpers/demo_payment.php';
 require_method('POST');
 
 $user = current_user();
@@ -14,7 +15,7 @@ $phone = $v->phone();
 $country = $v->text('country', 'your country', 2, 80);
 $city = $v->text('city', 'your city', 2, 80);
 $address = $v->text('address', 'your delivery address', 5, 255);
-$method = $v->oneOf('payment_method', 'a payment method', stripe_enabled() ? ['cod', 'online'] : ['cod']);
+$method = $v->oneOf('payment_method', 'a payment method', ['cod', ...(stripe_enabled() ? ['online'] : []), ...(config('demo_mode') ? array_keys(DEMO_METHODS) : [])]);
 $v->check();
 
 $pdo = db();
@@ -57,15 +58,18 @@ query(
 $orderId = (int) $pdo->lastInsertId();
 
 foreach ($cart['items'] as $line) {
-    query('INSERT INTO order_items (order_id, product_id, product_name, size, quantity, unit_price) VALUES (?, ?, ?, ?, ?, ?)',
-        [$orderId, $line['product_id'], $line['product_name'] . ' ' . $line['season'], $line['size'], $line['quantity'], $line['unit_price']]);
-    $sold = query('UPDATE product_sizes SET stock_quantity = stock_quantity - ? WHERE product_id = ? AND size = ? AND stock_quantity >= ?',
-        [$line['quantity'], $line['product_id'], $line['size'], $line['quantity']])->rowCount();
+    query('INSERT INTO order_items (order_id, product_id, product_name, color, size, quantity, unit_price) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        [$orderId, $line['product_id'], str_contains($line['product_name'], $line['season']) ? $line['product_name'] : "{$line['product_name']} {$line['season']}", $line['color'], $line['size'], $line['quantity'], $line['unit_price']]);
+    $sold = query('UPDATE product_sizes SET stock_quantity = stock_quantity - ? WHERE product_id = ? AND color = ? AND size = ? AND stock_quantity >= ?',
+        [$line['quantity'], $line['product_id'], $line['color'], $line['size'], $line['quantity']])->rowCount();
     if ($sold !== 1) throw new RuntimeException("Stock changed while order $number was locked.");
 }
 if ($method === 'cod') {
     query("INSERT INTO payments (order_id, payment_method, amount) VALUES (?, 'cod', ?)", [$orderId, $cart['total']]);
+} elseif (isset(DEMO_METHODS[$method])) {
+    demo_payment_open($orderId, $method, $cart['total']);
 }
+set_order_status($orderId, 'pending');
 if ($user) query('DELETE ci FROM cart_items ci JOIN carts c ON c.id = ci.cart_id WHERE c.user_id = ?', [$user['id']]);
 $pdo->commit();
 
@@ -78,7 +82,7 @@ if ($method === 'online') {
         $paymentUrl = stripe_start_checkout($order);
     } catch (Throwable $e) {
         // The order is saved. The order page lets the customer try the payment again.
-        error_log('[FOOTVAULT] ' . $e->getMessage());
+        error_log('[KICKZONE] ' . $e->getMessage());
     }
 }
 json_ok(['order' => $order, 'payment_url' => $paymentUrl], 'Order placed.', 201);

@@ -32,13 +32,23 @@ export default function FilterPanel({ options, params, change }) {
 
   const team = params.get('team')
   const names = (items) => items.map((t) => ({ value: t.name, label: t.name, total: t.total }))
-  const category = params.get('category') || ''
+  const picked = params.get('category') || ''
+  const category = options.categories.find((c) => String(c.id) === picked || c.category_name === picked)?.category_name || ''
+  // Leaving a category also drops choices that only make sense inside it.
+  const setCategory = (value) => change({ category: value, type: '', size: '', surface: '', brand: '', league: '', club: '', team: '' })
 
   return (
     <div>
-      <fieldset className="pb-5">
-        <legend className="mb-3 font-semibold">Size</legend>
-        <div className="flex flex-wrap gap-2">
+      <div className="pb-5">
+        <label htmlFor="filter-category" className="mb-3 block font-semibold">Category</label>
+        <select id="filter-category" className="input" value={category} onChange={(e) => setCategory(e.target.value)}>
+          <option value="">All categories</option>
+          {options.categories.map((c) => <option key={c.id} value={c.category_name}>{c.category_name} ({c.total})</option>)}
+        </select>
+      </div>
+      <fieldset className="border-t border-line py-5">
+        <legend className="float-left mb-3 w-full font-semibold">Size</legend>
+        <div className="clear-both flex max-h-60 flex-wrap gap-2 overflow-y-auto">
           {options.sizes.map((s) => {
             const on = list('size').includes(s)
             return <button key={s} type="button" aria-pressed={on} onClick={() => toggle('size', s)} className={`h-10 min-w-11 border px-2 text-sm font-medium transition-colors ${on ? 'border-lime bg-lime text-ink' : 'border-line hover:border-white'}`}>{s}</button>
@@ -61,16 +71,12 @@ export default function FilterPanel({ options, params, change }) {
         <input type="checkbox" className="h-4 w-4 accent-lime" checked={params.get('sale') === '1'} onChange={(e) => change({ sale: e.target.checked ? '1' : '' })} />
         Sale items only
       </label>
+      <Checks title="Brand" name="brand" options={names(options.brands)} selected={list('brand')} toggle={toggle} />
+      <Checks title="Playing surface" name="surface" options={names(options.surfaces)} selected={list('surface')} toggle={toggle} />
+      <Checks title="League" name="league" options={names(options.leagues)} selected={list('league')} toggle={toggle} />
       {team !== 'national' && <Checks title="Club" name="club" options={names(options.clubs)} selected={list('club')} toggle={toggle} />}
       {team !== 'club' && <Checks title="National team" name="club" options={names(options.national_teams)} selected={list('club')} toggle={toggle} />}
       <Checks title="Season" name="season" options={options.seasons.map((s) => ({ value: s, label: s }))} selected={list('season')} toggle={toggle} />
-      <div className="border-t border-line py-5">
-        <label htmlFor="filter-category" className="mb-3 block font-semibold">Category</label>
-        <select id="filter-category" className="input" value={category} onChange={(e) => change({ category: e.target.value })}>
-          <option value="">All categories</option>
-          {options.categories.map((c) => <option key={c.id} value={c.id}>{c.category_name}</option>)}
-        </select>
-      </div>
     </div>
   )
 }

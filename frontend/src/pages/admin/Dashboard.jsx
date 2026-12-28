@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import PageHead from '../../components/admin/PageHead.jsx'
+import BreakdownChart from '../../components/admin/BreakdownChart.jsx'
 import SalesChart from '../../components/admin/SalesChart.jsx'
 import OrdersTable from '../../components/OrdersTable.jsx'
 import { LoadError, Loading } from '../../components/States.jsx'
 import { useFetch } from '../../hooks/useFetch.js'
 import { adminApi } from '../../services/api.js'
-import { money } from '../../services/format.js'
+import { statusLabel } from '../../components/StatusPill.jsx'
+import { ORDER_STEPS, PAYMENT_METHODS, money } from '../../services/format.js'
 
 export default function Dashboard() {
   const [days, setDays] = useState(30)
@@ -14,18 +16,22 @@ export default function Dashboard() {
   if (error) return <LoadError error={error} retry={reload} />
   if (!data) return <Loading />
   const stats = [
-    ['Total sales', money(data.total_sales), null, 'Without cancelled or unpaid online orders'],
+    ['Total sales', money(data.total_sales), null, 'Orders placed, without cancelled or unpaid ones'],
+    ['Revenue received', money(data.total_revenue), null, 'Paid orders. Demo payments are simulated'],
+    ['Average order', money(data.average_order)],
+    ['Items sold', data.items_sold],
     ['Total orders', data.total_orders, '/admin/orders'],
     ['Pending orders', data.pending_orders, '/admin/orders?status=pending'],
     ['Total products', data.total_products, '/admin/products'],
     ['Total customers', data.total_customers, '/admin/customers'],
   ]
+  const statuses = [...ORDER_STEPS, 'cancelled'].flatMap((s) => data.by_status.filter((r) => r.label === s).map((r) => ({ label: statusLabel(s), value: r.value })))
   return (
     <>
       <PageHead title="Dashboard" />
-      <dl className="card grid grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr]">
-        {stats.map(([label, value, to, note], i) => (
-          <div key={label} className={`border-line p-5 ${i === 0 ? 'col-span-2 border-b lg:col-span-1 lg:border-b-0' : 'lg:border-l'} ${i % 2 === 0 && i > 0 ? 'border-l' : ''} ${i > 2 ? 'border-t lg:border-t-0' : ''}`}>
+      <dl className="grid grid-cols-2 gap-px border border-line bg-line lg:grid-cols-4">
+        {stats.map(([label, value, to, note]) => (
+          <div key={label} className="bg-panel p-5">
             <dt className="text-sm text-mute">{to ? <Link to={to} className="hover:text-lime">{label}</Link> : label}</dt>
             <dd className="mt-1 text-2xl font-semibold">{value}</dd>
             {note && <dd className="mt-1 text-[13px] text-faint">{note}</dd>}
@@ -42,6 +48,12 @@ export default function Dashboard() {
         </div>
         <SalesChart data={data.chart} />
       </section>
+      <div className={`mt-6 grid items-start gap-6 md:grid-cols-2 xl:grid-cols-3 transition-opacity ${loading ? 'opacity-60' : ''}`}>
+        <BreakdownChart title="Orders by status" rows={statuses} empty={`No orders in the last ${days} days.`} />
+        <BreakdownChart title="Sales by payment method" rows={data.by_method.map((r) => ({ ...r, label: PAYMENT_METHODS[r.label] }))} format={money} empty={`No sales in the last ${days} days.`} />
+        <BreakdownChart title="Best sellers" rows={data.top_products} format={(n) => `${n} sold`} empty={`No sales in the last ${days} days.`} />
+      </div>
+      <p className="mt-3 text-sm text-mute">{data.new_customers} new customer{data.new_customers === 1 ? '' : 's'} in the last {days} days.</p>
 
       <div className="mt-6 grid items-start gap-6 2xl:grid-cols-[minmax(0,1fr)_300px]">
         <section aria-labelledby="recent" className="card">

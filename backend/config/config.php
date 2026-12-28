@@ -12,7 +12,7 @@ $defaults = [
     'db_pass' => '',
 
     // Address customers use to open the shop. Stripe sends them back here.
-    'app_url' => 'http://localhost/footvault',
+    'app_url' => 'http://localhost/footvault-shop',
 
     // Other origins allowed to call the API with cookies. Leave empty when the
     // site and the API share an address (the default, also through Vite's proxy).
@@ -23,7 +23,10 @@ $defaults = [
     'shipping_fee'        => 9.99,
     'free_shipping_over'  => 250.00,
 
-    // Online payment through Stripe Checkout. Hidden from customers until a key is set.
+    // Course demonstration: payments are simulated and real payment services are never contacted.
+    'demo_mode' => true,
+
+    // Only used when demo_mode is false. Online payment through Stripe Checkout. Hidden from customers until a key is set.
     'stripe_secret_key'     => '',
     'stripe_webhook_secret' => '',
     'stripe_api_base'       => 'https://api.stripe.com',

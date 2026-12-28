@@ -1,6 +1,22 @@
-# FOOTVAULT
+# KICKZONE
 
-Football jersey shop: React storefront and admin dashboard, PHP REST API, MySQL database.
+The project folder, database (`footvault_db`) and address (`footvault-shop`) keep their first name, FOOTVAULT.
+
+Football and sports shop: React storefront and admin dashboard, PHP REST API, MySQL database.
+
+**This is a university course demonstration.** It runs entirely on your own computer with XAMPP. It needs no paid
+API, no billing account and no cloud service, and it never takes real money.
+
+## What is real and what is simulated
+
+| Feature | Status |
+|---|---|
+| Accounts, roles, products, stock, cart, orders, tracking, notifications, analytics | **Real.** Works on data in MySQL |
+| Cash on Delivery | **Real order record.** The payment is recorded when an admin marks the order as delivered |
+| EVC Plus Demo, Waafi Demo | **Simulated.** The tester chooses the result. Hormuud and Waafi are never contacted |
+| Delivery steps | **Set by an admin by hand.** No courier or map service is connected |
+| SMS and email | **Not included.** Customers get free in-app notifications instead |
+| Stripe | **Turned off** by `demo_mode`. The code is kept as an example of a real integration |
 
 ## Run it with XAMPP
 
@@ -11,6 +27,10 @@ You need XAMPP (PHP 8+) and Node.js 18+.
 2. **Create the database.** Open http://localhost/phpmyadmin, choose **Import**, select
    `database/footvault_db.sql` and press **Import**. This creates `footvault_db` with 76 sample jerseys.
    To add the 2020 to 2026 jerseys to a shop you already use, import `database/add_jerseys_2020_2026.sql` instead.
+   Then import `database/upgrade_sports_store.sql`, followed by `database/catalog_2026_27.sql`, in that order. They add
+   boots, balls, socks, referee, training and fitness products. Last, import
+   `database/upgrade_demo_orders.sql`, which adds demo payments, tracking history and notifications. These three can be run
+   again and keep your orders and edits.
    Importing `footvault_db.sql` again resets the shop: every order, customer and product change is lost.
 
 3. **Build the site and copy it to XAMPP.** In a terminal inside `FOOTVAULT/frontend`:
@@ -22,9 +42,9 @@ You need XAMPP (PHP 8+) and Node.js 18+.
    npm run deploy
    ```
 
-4. **Open http://localhost/footvault**
+4. **Open http://localhost/footvault-shop**
 
-`npm run deploy` copies the backend and the built site to `C:\xampp\htdocs\footvault`. Run it again after any
+`npm run deploy` copies the backend and the built site to `C:\xampp\htdocs\footvault-shop`. Run it again after any
 change. Uploaded images and your `config.local.php` in that folder are kept. If XAMPP is installed somewhere
 else, set `XAMPP_HTDOCS` to its `htdocs` folder first.
 
@@ -35,7 +55,7 @@ else, set `XAMPP_HTDOCS` to its `htdocs` folder first.
 | Admin | `admin@footvault.test` | `Admin@12345` |
 | Customer | `customer@footvault.test` | `Customer@12345` |
 
-**Change both before the shop goes online** (Account > Password). The admin dashboard is at `/footvault/admin`.
+**Change both before the shop goes online** (Account > Password). The admin dashboard is at `/footvault-shop/admin`.
 
 ## Work on the code
 
@@ -59,23 +79,42 @@ ignores it. Run `npm run deploy` afterwards.
 - **Shipping:** `shipping_fee` (9.99), `free_shipping_over` (250.00)
 - **Site address:** `app_url`, where customers return after paying online
 
-### Online payment (Stripe)
+- **Dark and light mode:** the sun or moon button in the header, the mobile menu or the admin menu. Dark is the default and the
+  choice is remembered in that browser. The colors of both modes are at the top of `frontend/src/index.css`
+- **Demo mode:** `demo_mode` (true). Keeps real payment services off, even if a key is present
 
-Only Cash on Delivery is offered until Stripe is set up. To turn it on:
+## Demo payments
 
-1. Put your key in `stripe_secret_key`. Use a test key (`sk_test_...`) first.
-2. In Stripe, add a webhook to `https://your-site/api/payments/webhook.php` with the events
-   `checkout.session.completed`, `checkout.session.async_payment_succeeded` and `checkout.session.expired`.
-   Put its signing secret in `stripe_webhook_secret`.
+1. At checkout the customer picks **EVC Plus Demo** or **Waafi Demo**, both marked DEMO.
+2. The order is saved as pending and its stock is reserved. A `payments` row is added with `is_demo = 1` and a reference
+   such as `DEMO-EVC-1A2B3C4D5E6F`.
+3. The demo page shows a simulated phone. The tester chooses **Approve**, **Decline** or **Not enough balance**.
+   It never asks for a PIN.
+4. An approved payment marks the order as paid and confirmed. A failed one is kept on record with its reason, and the
+   customer can try again. The amount always comes from the order in the database, never from the browser.
 
-An order is marked as paid only after the server confirms it with Stripe, or receives a signed webhook with the
-right amount. Refunds are made in Stripe; "Mark as refunded" in the dashboard only records them.
+An admin cannot move a demo order forward until it is paid.
+
+## Order tracking
+
+Pending, Confirmed, Processing, Packed, Shipped, Out for Delivery, Delivered. An admin opens **Orders**, picks the next
+status, adds an optional note and saves. Each change is stored in `order_status_history` with the time and the admin,
+and the customer gets an in-app notification. An open order page checks for changes every 15 seconds and the bell every 20.
+Orders only move forward. Cancelling puts the items back in stock.
+
+## Showing the project
+
+1. Sign in as the customer in one browser and as the admin in another (or a private window).
+2. As the customer, buy a product with EVC Plus Demo. Choose **Not enough balance** first, then try again and approve.
+3. As the admin, open the order and move it step by step, with a note on one of the steps.
+4. Go back to the customer: the progress bar, the tracking history and the bell have changed.
+5. Open the admin dashboard: sales, revenue, orders by status, payment methods and best sellers include the order.
 
 ## Folders
 
 ```
 FOOTVAULT/
-  frontend/          React 18, Vite, Tailwind CSS, React Router, Axios, Lucide icons
+  frontend/          React 18, Vite, Tailwind CSS, React Router, Axios, Lucide icons, Chart.js
     src/components/  Reusable parts (components/admin for the dashboard)
     src/pages/       Pages (account/ and admin/ inside)
     src/layouts/     Store, account and admin frames
@@ -87,9 +126,10 @@ FOOTVAULT/
     api/             One file per endpoint
     config/          Settings and database connection
     middleware/      Sessions, CSRF, access rights
-    helpers/         Validation, cart pricing, orders, Stripe
+    helpers/         Validation, cart pricing, orders, demo payments
     uploads/         Product images
-  database/          footvault_db.sql, add_jerseys_2020_2026.sql
+  database/          footvault_db.sql, add_jerseys_2020_2026.sql, upgrade_sports_store.sql, catalog_2026_27.sql,
+                     upgrade_demo_orders.sql
 ```
 
 ## API
@@ -104,13 +144,20 @@ Requests that change data need the `X-CSRF-Token` header with the token from `GE
 | Products | `GET products/index, show?id=, filters` · admin: `POST products/create, upload-image` · `PUT products/update` · `DELETE products/delete?id=` |
 | Categories | `GET categories/index` · admin: `POST categories/create` · `PUT categories/update` · `DELETE categories/delete?id=` |
 | Cart | `GET cart/index` · `POST cart/add, merge, quote` · `PUT cart/update` · `DELETE cart/remove` |
+| Wishlist | `GET wishlist/index` · `POST wishlist/add` · `DELETE wishlist/remove?product_id=` |
+| Reviews | `POST reviews/save` · `DELETE reviews/delete?id=` (only for products delivered to that customer) |
 | Orders | `POST orders/create, track` · `GET orders/index, show?id=` · admin: `PUT orders/update-status` |
-| Payments | `GET payments/methods` · `POST payments/start, verify, webhook` |
+| Payments | `GET payments/methods` · `POST payments/demo` (simulated; `outcome` is `approve`, `decline` or `low_balance`) |
+| Notifications | `GET notifications/index` · `PUT notifications/read` (`id` or `all: true`) |
 | Customers (admin) | `GET customers/index, show?id=` · `PUT customers/update` |
 | Dashboard (admin) | `GET admin/dashboard?days=30` |
 
+The homepage shows every active product, one section per category. Sections are sorted by popularity: best sellers first, then the order of `POPULAR_TEAMS`
+in `backend/helpers/products.php`.
+
 All file names end in `.php`. `products/index` accepts `search`, `team` (club or national), `club`, `season`,
-`size`, `category`, `min_price`, `max_price`, `sale`, `badge`, `featured`, `sort`, `page` and `per_page`.
+`size`, `category` (id or name), `brand`, `league`, `type`, `surface`, `min_price`, `max_price`, `sale`, `badge`, `featured`, `sort` (`newest`, `price_asc`,
+`price_desc`, `popular`), `page` and `per_page`. Admins can add `scope=all` or `scope=draft`.
 
 ## Database additions
 
@@ -118,15 +165,27 @@ The tables follow the project brief, with these extras:
 
 - `product_categories` lets a jersey be in several categories, such as Club Jerseys and Home Jerseys.
 - `products` has `team_type`, `kit_type`, `hero_image` and `is_featured`.
+- `products` also has `brand`, `product_type`, `model`, `surface`, `league`, `sku` and `status`.
+- `product_sizes`, `cart_items` and `order_items` have a `color`, so stock is kept per color and size.
+- `wishlist_items` and `product_reviews` hold saved products and customer reviews.
+- `image_credits` names the author and licence of each openly licensed photo. The product page shows it. Keep these rows as long as the photo is used.
 - `orders` stores the customer's contact details, city, country, subtotal and shipping fee. `user_id` is empty for guests.
+- `order_status_history` keeps every status an order has had. `notifications` holds the in-app messages.
+- `payments` has `is_demo`, `payer_phone` and `failure_reason`. There is one row for each try.
 - `users.is_active` lets an admin block an account.
 - `auth_tokens` holds "remember me" sign-ins, and `login_attempts` slows down password guessing.
+
+## Drafts
+
+A product with `status = 'draft'` is hidden from customers. Products without a photo and the older sample
+designs are drafts. To sell one, open **Admin > Products**, upload a photo you have permission to use,
+check the price and stock, and change the status to Active.
 
 ## Before going live
 
 - Change the test passwords, give MySQL a password, and set it in `config.local.php`.
 - Serve the site over HTTPS. Cookies are then marked secure automatically.
-- Replace the sample images. Five come from the design reference and the rest are illustrations. Selling jerseys
+- Replace the sample images. Selling jerseys
   with club names, crests and sponsor logos needs permission from their owners.
 - The shop does not send emails. Customers see their order on screen, in their account, or through "Track an order".
 
@@ -136,4 +195,4 @@ The tables follow the project brief, with these extras:
 |---|---|
 | "The shop cannot reach its database" | Start MySQL in XAMPP and import the SQL file. If MySQL has a password, set `db_pass`. |
 | Pages other than the homepage show 404 | Turn on `mod_rewrite` and `AllowOverride All` in Apache (both are on by default in XAMPP). |
-| Another folder than `/footvault` | Set `VITE_BASE_PATH=/your-folder/` in `frontend/.env.local`, build, then copy the files there yourself. |
+| Another folder than `/footvault-shop` | Set `VITE_BASE_PATH=/your-folder/` in `frontend/.env.local`, build, then copy the files there yourself. |

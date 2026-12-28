@@ -7,7 +7,7 @@ import { Loading, Message } from '../components/States.jsx'
 import { useCart } from '../context/CartContext.jsx'
 import { useToast } from '../context/ToastContext.jsx'
 import { useTitle } from '../hooks/useTitle.js'
-import { image, jerseyLine, money } from '../services/format.js'
+import { image, money, productLine, variantText } from '../services/format.js'
 
 export default function Cart() {
   useTitle('Your cart')
@@ -17,7 +17,7 @@ export default function Cart() {
   const navigate = useNavigate()
   if (loading) return <Loading />
   if (!cart.items.length) {
-    return <Message title="Your cart is empty" text="Pick a jersey and a size and it will show up here."><Link className="btn-lime" to="/shop">Shop jerseys</Link></Message>
+    return <Message title="Your cart is empty" text="Pick a product and a size and it will show up here."><Link className="btn-lime" to="/shop">Go to the shop</Link></Message>
   }
 
   const run = async (action) => {
@@ -33,14 +33,14 @@ export default function Cart() {
       <div className="mt-6 gap-12 lg:flex lg:items-start">
         <ul className="flex-1 divide-y divide-line border-y border-line">
           {cart.items.map((l) => (
-            <li key={`${l.product_id}-${l.size}`} className="flex gap-4 py-5">
+            <li key={`${l.product_id}-${l.color}-${l.size}`} className="flex gap-4 py-5">
               <Link to={`/product/${l.product_id}`} className="w-24 shrink-0 self-start border border-line sm:w-32"><img src={image(l.image)} alt="" className="aspect-square w-full object-cover" /></Link>
               <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
                 <div className="flex justify-between gap-4">
                   <div className="min-w-0">
                     <Link to={`/product/${l.product_id}`} className="font-semibold hover:text-lime">{l.product_name}</Link>
-                    <p className="text-sm text-mute">{jerseyLine(l)}</p>
-                    <p className="mt-1 text-sm">Size {l.size}</p>
+                    <p className="text-sm text-mute">{productLine(l)}</p>
+                    <p className="mt-1 text-sm">{variantText(l)}</p>
                   </div>
                   <div className="shrink-0 text-right">
                     <p className="font-semibold tabular-nums">{money(l.line_total)}</p>
@@ -49,8 +49,8 @@ export default function Cart() {
                 </div>
                 {l.problem && <p className="text-sm text-danger" role="alert">{l.problem} {l.stock > 0 ? 'Lower the quantity to continue.' : 'Remove it to continue.'}</p>}
                 <div className="flex flex-wrap items-center justify-between gap-x-3">
-                  <QuantityStepper small value={l.quantity} max={l.stock} disabled={busy} label={`Quantity of ${l.product_name}, size ${l.size}`} onChange={(quantity) => run(() => update({ product_id: l.product_id, size: l.size, quantity }))} />
-                  <button className="flex min-h-10 items-center gap-2 text-sm text-mute hover:text-danger" disabled={busy} onClick={() => run(() => remove(l))} aria-label={`Remove ${l.product_name}, size ${l.size}`}><Trash2 size={16} aria-hidden /> Remove</button>
+                  <QuantityStepper small value={l.quantity} max={l.stock} disabled={busy} label={`Quantity of ${l.product_name}, ${variantText(l)}`} onChange={(quantity) => run(() => update({ product_id: l.product_id, color: l.color, size: l.size, quantity }))} />
+                  <button className="flex min-h-10 items-center gap-2 text-sm text-mute hover:text-danger" disabled={busy} onClick={() => run(() => remove(l))} aria-label={`Remove ${l.product_name}, ${variantText(l)}`}><Trash2 size={16} aria-hidden /> Remove</button>
                 </div>
               </div>
             </li>

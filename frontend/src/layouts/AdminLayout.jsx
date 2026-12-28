@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { ExternalLink, LayoutDashboard, LogOut, Menu, Package, Shirt, Tags, Users } from 'lucide-react'
 import Logo from '../components/Logo.jsx'
+import ThemeToggle from '../components/ThemeToggle.jsx'
 import Drawer from '../components/Drawer.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 
@@ -28,6 +29,7 @@ function Nav() {
       </nav>
       <div className="space-y-1 border-t border-line pt-4">
         <p className="truncate px-3 pb-2 text-[13px] text-faint">{user.full_name}</p>
+        <ThemeToggle label className={`${item} text-mute hover:text-white`} />
         <Link to="/" className={`${item} text-mute hover:text-white`}><ExternalLink size={18} strokeWidth={1.75} aria-hidden /> View store</Link>
         <button className={`${item} text-mute hover:text-white`} onClick={() => logout().then(() => navigate('/login'))}><LogOut size={18} strokeWidth={1.75} aria-hidden /> Sign out</button>
       </div>

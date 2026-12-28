@@ -20,11 +20,11 @@ const guestCart = {
   },
   write(items) {
     try {
-      localStorage.setItem(KEY, JSON.stringify(items.map(({ product_id, size, quantity }) => ({ product_id, size, quantity }))))
+      localStorage.setItem(KEY, JSON.stringify(items.map(({ product_id, color, size, quantity }) => ({ product_id, color: color || '', size, quantity }))))
     } catch { /* storage is blocked: the cart lasts until the page closes */ }
   },
 }
-const same = (a, b) => a.product_id === b.product_id && a.size === b.size
+const same = (a, b) => a.product_id === b.product_id && a.size === b.size && (a.color || '') === (b.color || '')
 
 export function CartProvider({ children }) {
   const { user, ready } = useAuth()
@@ -81,7 +81,7 @@ export function CartProvider({ children }) {
       return guestChange(guestCart.read().map((l) => (same(l, line) ? line : l)), line)
     },
     async remove(line) {
-      if (userId) return setCart(await cartApi.remove({ product_id: line.product_id, size: line.size }))
+      if (userId) return setCart(await cartApi.remove({ product_id: line.product_id, color: line.color, size: line.size }))
       return guestChange(guestCart.read().filter((l) => !same(l, line)))
     },
     clear() {

@@ -1,10 +1,12 @@
-import { Ban, Check, CheckCheck, Clock, Package, RotateCcw, Truck } from 'lucide-react'
+import { Ban, Check, CheckCheck, Clock, Package, PackageCheck, RotateCcw, Truck } from 'lucide-react'
 
 const STYLES = {
   pending: ['Pending', Clock, 'text-warn'],
   confirmed: ['Confirmed', Check, 'text-white'],
   processing: ['Processing', Package, 'text-white'],
+  packed: ['Packed', PackageCheck, 'text-white'],
   shipped: ['Shipped', Truck, 'text-white'],
+  out_for_delivery: ['Out for Delivery', Truck, 'text-white'],
   delivered: ['Delivered', CheckCheck, 'text-lime'],
   cancelled: ['Cancelled', Ban, 'text-danger'],
   paid: ['Paid', Check, 'text-lime'],

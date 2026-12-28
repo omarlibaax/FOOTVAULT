@@ -21,7 +21,7 @@ require_once __DIR__ . '/../middleware/csrf.php';
 require_once __DIR__ . '/../middleware/auth.php';
 
 set_exception_handler(function (Throwable $e): void {
-    error_log('[FOOTVAULT] ' . $e);
+    error_log('[KICKZONE] ' . $e);
     try {
         if (db()->inTransaction()) db()->rollBack();
     } catch (Throwable) {

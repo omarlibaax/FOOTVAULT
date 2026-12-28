@@ -4,7 +4,7 @@ export default function ProductGrid({ products, loading, columns = 'lg:grid-cols
   const grid = `grid grid-cols-2 gap-3 sm:gap-4 ${columns}`
   if (!products) {
     return (
-      <div className={grid} role="status" aria-label="Loading jerseys">
+      <div className={grid} role="status" aria-label="Loading products">
         {Array.from({ length: placeholders }, (_, i) => <div key={i} className="aspect-[4/6] animate-pulse border border-line bg-panel" />)}
       </div>
     )

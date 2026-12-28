@@ -2,7 +2,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useToast } from '../context/ToastContext.jsx'
 
-const TABS = [['Orders', '/account'], ['Profile', '/account/profile'], ['Password', '/account/password']]
+const TABS = [['Orders', '/account'], ['Notifications', '/account/notifications'], ['Wishlist', '/account/wishlist'], ['Profile', '/account/profile'], ['Password', '/account/password']]
 
 export default function AccountLayout() {
   const { user, logout } = useAuth()
@@ -29,9 +29,9 @@ export default function AccountLayout() {
           <button onClick={signOut} className="btn-line">Sign out</button>
         </div>
       </div>
-      <nav aria-label="Account" className="mt-8 flex gap-7 border-b border-line">
+      <nav aria-label="Account" className="mt-8 flex gap-7 overflow-x-auto border-b [scrollbar-width:none] border-line">
         {TABS.map(([label, to]) => (
-          <NavLink key={to} to={to} end className={({ isActive }) => `-mb-px border-b-2 py-3 text-sm ${isActive ? 'border-lime font-semibold' : 'border-transparent text-mute hover:text-white'}`}>{label}</NavLink>
+          <NavLink key={to} to={to} end className={({ isActive }) => `border-b-2 py-3 text-sm ${isActive ? 'border-lime font-semibold' : 'border-transparent text-mute hover:text-white'}`}>{label}</NavLink>
         ))}
       </nav>
       <div className="mt-8"><Outlet /></div>
