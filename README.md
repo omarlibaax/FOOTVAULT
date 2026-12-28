@@ -33,6 +33,8 @@ You need XAMPP (PHP 8+) and Node.js 18+.
    again and keep your orders and edits.
    Importing `footvault_db.sql` again resets the shop: every order, customer and product change is lost.
 
+   Already have a working shop and only need the new prices? Import `database/update_prices.sql` alone. Orders and accounts stay.
+
 3. **Build the site and copy it to XAMPP.** In a terminal inside `FOOTVAULT/frontend`:
 
    ```powershell
