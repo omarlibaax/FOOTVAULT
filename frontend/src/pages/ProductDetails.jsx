@@ -97,7 +97,7 @@ export default function ProductDetails() {
 
         <div>
           <div className="flex items-center justify-between gap-3">
-            <Link to={isJersey ? `/shop?club=${encodeURIComponent(product.club_name)}` : `/shop?brand=${encodeURIComponent(product.brand)}`} className="text-sm text-mute hover:text-lime">{isJersey ? product.club_name : product.brand}</Link>
+            {(isJersey ? product.club_name : product.brand) ? <Link to={isJersey ? `/shop?club=${encodeURIComponent(product.club_name)}` : `/shop?brand=${encodeURIComponent(product.brand)}`} className="text-sm text-mute hover:text-lime">{isJersey ? product.club_name : product.brand}</Link> : <span className="text-sm text-mute">{product.category_name}</span>}
             <WishlistButton product={product} />
           </div>
           <h1 className="mt-1 text-3xl font-semibold tracking-tight md:text-[2.6rem]">{product.product_name}</h1>

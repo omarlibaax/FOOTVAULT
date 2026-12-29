@@ -13,6 +13,13 @@ import { NotificationProvider } from './context/NotificationContext.jsx'
 import { WishlistProvider } from './context/WishlistContext.jsx'
 import { CartProvider } from './context/CartContext.jsx'
 
+// The shop was updated while this page was open: load the new version, at most once every 10 seconds
+window.addEventListener('vite:preloadError', () => {
+  if (Date.now() - Number(sessionStorage.getItem('kickzone_reloaded') || 0) < 10000) return
+  sessionStorage.setItem('kickzone_reloaded', Date.now())
+  window.location.reload()
+})
+
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <ErrorBoundary>

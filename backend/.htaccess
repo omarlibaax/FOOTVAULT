@@ -6,8 +6,15 @@ DirectoryIndex index.html index.php
     RewriteEngine On
     # Real files, the API and uploads are served as they are
     RewriteCond %{REQUEST_FILENAME} -f [OR]
-    RewriteCond %{REQUEST_URI} /(api|uploads)/
+    RewriteCond %{REQUEST_URI} /(api|uploads|assets)/
     RewriteRule ^ - [L]
     # Every other address is a page of the React app
     RewriteRule ^ index.html [L]
+</IfModule>
+
+# After an update the browser must ask for the new page. The files in assets get a new name with every build.
+<IfModule mod_headers.c>
+    <FilesMatch "\.html$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
 </IfModule>
