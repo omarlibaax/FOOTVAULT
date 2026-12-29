@@ -12,11 +12,12 @@ $v = new Validator($data);
 $name = $v->text('full_name', 'your full name', 2, 120);
 $email = $v->email();
 $phone = $v->phone();
-$country = $v->text('country', 'your country', 2, 80);
-$city = $v->text('city', 'your city', 2, 80);
+$district = $v->oneOf('district', 'your district', array_keys(config('shipping_districts')));
 $address = $v->text('address', 'your delivery address', 5, 255);
 $method = $v->oneOf('payment_method', 'a payment method', ['cod', ...(stripe_enabled() ? ['online'] : []), ...(config('demo_mode') ? array_keys(DEMO_METHODS) : [])]);
 $v->check();
+$country = config('delivery_country');
+$city = "$district, " . config('delivery_city');
 
 $pdo = db();
 $pdo->beginTransaction();
@@ -30,7 +31,7 @@ if ($user) {
     $items = guest_items($data['items'] ?? null);
 }
 
-$cart = price_cart($items, lock: true);
+$cart = price_cart($items, lock: true, district: $district);
 if (!$cart['items']) {
     $pdo->rollBack();
     json_error('Your cart is empty.', 409);

@@ -24,13 +24,14 @@ export default function Orders() {
         <SearchBox onSearch={onSearch} placeholder="Order number, name or email" />
         <select className="input !w-full sm:!w-auto" aria-label="Status" value={status} onChange={(e) => { setParams(e.target.value ? { status: e.target.value } : {}); setPage(1) }}>
           <option value="">Every status</option>
+          <option value="to_approve">Waiting for your approval</option>
           {[...ORDER_STEPS, 'cancelled'].map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}
         </select>
       </div>
       {error ? <LoadError error={error} retry={reload} /> : !data ? <Loading /> : (
         <>
           <div className={`card ${loading ? 'opacity-60' : ''}`}>
-            {data.orders.length ? <OrdersTable orders={data.orders} linkTo={(o) => `/admin/orders/${o.id}`} showCustomer /> : <p className="p-6 text-mute">{search || status ? 'No orders match this search.' : 'No orders yet.'}</p>}
+            {data.orders.length ? <OrdersTable orders={data.orders} linkTo={(o) => `/admin/orders/${o.id}`} showCustomer onStep={reload} /> : <p className="p-6 text-mute">{search || status ? status === 'to_approve' && !search ? 'Nothing waits for your approval.' : 'No orders match this search.' : 'No orders yet.'}</p>}
           </div>
           <Pagination page={data.pagination.page} pages={data.pagination.pages} onChange={setPage} />
         </>

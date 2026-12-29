@@ -1,15 +1,15 @@
 -- =====================================================================
 --  KICKZONE database
 --  Import with phpMyAdmin (Import tab) or:
---    C:\xampp\mysql\bin\mysql.exe -u root < footvault_db.sql
+--    C:\xampp\mysql\bin\mysql.exe -u root < kickzone_db.sql
 --
---  Creates everything from scratch. If footvault_db already exists its
+--  Creates everything from scratch. If kickzone_db already exists its
 --  KICKZONE tables are DROPPED first, so do not re-import on a live shop.
 -- =====================================================================
 
-CREATE DATABASE IF NOT EXISTS footvault_db
+CREATE DATABASE IF NOT EXISTS kickzone_db
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE footvault_db;
+USE kickzone_db;
 SET NAMES utf8mb4;
 
 SET FOREIGN_KEY_CHECKS = 0;
@@ -199,8 +199,8 @@ CREATE TABLE login_attempts (
 
 -- Test accounts (passwords are in README.md - change them before going live)
 INSERT INTO users (id, full_name, email, phone, password, role) VALUES
-(1, 'Store Admin',   'admin@footvault.test',    '+10000000000', '$2y$10$smdizO3y5OieBdcs4OCpvepFq.wdGJdQHcDg3UOeOWqpadShM1.rC', 'admin'),
-(2, 'Test Customer', 'customer@footvault.test', '+10000000001', '$2y$10$xKXJrl0YdN4cnyXtAk00OOasfVSiWfO2QhbIXlK.xGuWq7h82SP8G', 'customer');
+(1, 'Store Admin',   'admin@kickzone.test',    '+10000000000', '$2y$10$smdizO3y5OieBdcs4OCpvepFq.wdGJdQHcDg3UOeOWqpadShM1.rC', 'admin'),
+(2, 'Test Customer', 'customer@kickzone.test', '+10000000001', '$2y$10$xKXJrl0YdN4cnyXtAk00OOasfVSiWfO2QhbIXlK.xGuWq7h82SP8G', 'customer');
 
 INSERT INTO categories (id, category_name, description) VALUES
 (1, 'Club Jerseys',          'Jerseys from club sides around the world.'),

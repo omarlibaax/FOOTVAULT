@@ -46,7 +46,7 @@ export default function SearchOverlay({ onClose }) {
                 {found.products.map((p) => (
                   <li key={p.id}>
                     <Link to={`/product/${p.id}`} className="flex items-center gap-4 rounded-sm p-2 hover:bg-raised">
-                      <img src={image(p.main_image)} alt="" className="h-12 w-12 rounded-sm object-cover" />
+                      <img src={image(p.main_image)} alt="" className="h-12 w-12 rounded-sm bg-[#fff] object-contain" />
                       <span className="min-w-0 flex-1"><span className="block truncate font-medium">{productTitle(p)}</span><span className="text-[13px] text-mute">{productLine(p)}</span></span>
                       <span className="text-lime">{money(p.final_price)}</span>
                     </Link>

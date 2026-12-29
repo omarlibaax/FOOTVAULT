@@ -1,6 +1,6 @@
 -- Adds these jerseys to an existing shop without touching orders, customers or other products.
--- A new install does not need this file: footvault_db.sql already includes them.
-USE footvault_db;
+-- A new install does not need this file: kickzone_db.sql already includes them.
+USE kickzone_db;
 SET NAMES utf8mb4;
 
 -- 55 KICKZONE designs, seasons 20/21 to 26/27.

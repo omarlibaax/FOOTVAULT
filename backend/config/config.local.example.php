@@ -4,5 +4,5 @@
 return [
     'db_user' => 'root',
     'db_pass' => '',
-    'app_url' => 'http://localhost/footvault-shop',
+    'app_url' => 'http://localhost/kickzone-shop',
 ];

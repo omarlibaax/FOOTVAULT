@@ -25,6 +25,7 @@ export default function Cart() {
     try { await action() } catch (e) { toast.error(e.message) } finally { setBusy(false) }
   }
   const blocked = cart.items.some((l) => l.problem)
+  const fees = Object.values(cart.shipping_districts)
   const missing = cart.free_shipping_over - cart.subtotal
 
   return (
@@ -34,7 +35,7 @@ export default function Cart() {
         <ul className="flex-1 divide-y divide-line border-y border-line">
           {cart.items.map((l) => (
             <li key={`${l.product_id}-${l.color}-${l.size}`} className="flex gap-4 py-5">
-              <Link to={`/product/${l.product_id}`} className="w-24 shrink-0 self-start border border-line sm:w-32"><img src={image(l.image)} alt="" className="aspect-square w-full object-cover" /></Link>
+              <Link to={`/product/${l.product_id}`} className="w-24 shrink-0 self-start border border-line sm:w-32"><img src={image(l.image)} alt="" className="aspect-square w-full bg-[#fff] object-contain" /></Link>
               <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
                 <div className="flex justify-between gap-4">
                   <div className="min-w-0">
@@ -57,8 +58,9 @@ export default function Cart() {
           ))}
         </ul>
         <section aria-label="Order total" className="card mt-8 p-5 lg:sticky lg:top-24 lg:mt-0 lg:w-[360px]">
-          <OrderSummary subtotal={cart.subtotal} shipping={cart.shipping} total={cart.total} />
-          {missing > 0 && <p className="mt-4 text-[13px] text-mute">Spend {money(missing)} more for free shipping.</p>}
+          <OrderSummary subtotal={cart.subtotal} shipping={cart.shipping} total={cart.total} unknown={`${money(Math.min(...fees))} to ${money(Math.max(...fees))}`} />
+          {cart.shipping === null && <p className="mt-4 text-[13px] text-mute">We deliver in Mogadishu. The fee depends on your district, which you choose at checkout.</p>}
+          {missing > 0 && <p className="mt-2 text-[13px] text-mute">Spend {money(missing)} more for free shipping.</p>}
           <button className="btn-lime mt-5 w-full" disabled={blocked || busy} onClick={() => navigate('/checkout')}>Proceed to Checkout</button>
           <Link to="/shop" className="btn-line mt-3 w-full">Continue Shopping</Link>
         </section>

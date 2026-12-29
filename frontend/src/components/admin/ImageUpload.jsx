@@ -3,6 +3,7 @@ import { ImagePlus, X } from 'lucide-react'
 import { useToast } from '../../context/ToastContext.jsx'
 import { productApi } from '../../services/api.js'
 import { image } from '../../services/format.js'
+import { squareImage } from '../../services/squareImage.js'
 
 /** One image (`multiple` off, value is a path) or several (value is a list of paths). */
 export default function ImageUpload({ label, hint, value, onChange, multiple, error }) {
@@ -15,7 +16,7 @@ export default function ImageUpload({ label, hint, value, onChange, multiple, er
     setBusy(true)
     const added = []
     try {
-      for (const file of files) added.push((await productApi.uploadImage(file)).path)
+      for (const file of files) added.push((await productApi.uploadImage(await squareImage(file))).path)
     } catch (e) {
       toast.error(e.message)
     } finally {
@@ -32,7 +33,7 @@ export default function ImageUpload({ label, hint, value, onChange, multiple, er
       <div className="mt-2 flex flex-wrap gap-3">
         {paths.map((path) => (
           <div key={path} className="relative h-28 w-28 border border-line">
-            <img src={image(path)} alt="" className="h-full w-full object-cover" />
+            <img src={image(path)} alt="" className="h-full w-full bg-[#fff] object-contain" />
             <button type="button" onClick={() => onChange(multiple ? value.filter((p) => p !== path) : '')} aria-label="Remove image" className="absolute right-1 top-1 flex h-7 w-7 items-center justify-center bg-ink/80 hover:text-danger"><X size={16} /></button>
           </div>
         ))}

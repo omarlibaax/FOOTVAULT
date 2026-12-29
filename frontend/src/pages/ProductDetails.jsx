@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ShoppingBag } from 'lucide-react'
-import Badge from '../components/Badge.jsx'
+import Badges from '../components/Badge.jsx'
 import Price from '../components/Price.jsx'
 import ProductGrid from '../components/ProductGrid.jsx'
 import QuantityStepper from '../components/QuantityStepper.jsx'
@@ -15,9 +15,7 @@ import { useToast } from '../context/ToastContext.jsx'
 import { useFetch } from '../hooks/useFetch.js'
 import { useTitle } from '../hooks/useTitle.js'
 import { productApi } from '../services/api.js'
-import { image, variantText } from '../services/format.js'
-
-const SURFACES = { FG: 'Firm ground (FG)', AG: 'Artificial grass (AG)', SG: 'Soft ground (SG)', TF: 'Turf (TF)', IC: 'Indoor court (IC)' }
+import { image, SURFACES, variantText } from '../services/format.js'
 
 export default function ProductDetails() {
   const { id } = useParams()
@@ -53,7 +51,7 @@ export default function ProductDetails() {
   const stock = color === null ? 0 : sizes.find((s) => s.size === size)?.stock ?? 0
   const chosen = Boolean(size) && color !== null
   const isJersey = product.product_type === 'Jersey'
-  const facts = [['Brand', product.brand], ['Type', product.product_type], ['Model', product.model], ['Playing surface', product.surface && SURFACES[product.surface]], ['League', isJersey && product.league], ['Product code', product.sku]].filter(([, value]) => value)
+  const facts = [['Brand', product.brand], ['Type', product.product_type], ['Model', product.model], ['Made for', product.surface && SURFACES[product.surface]], ['League', isJersey && product.league], ['Product code', product.sku]].filter(([, value]) => value)
 
   const addToCart = async (buyNow) => {
     if (!chosen) { setNeedSize(true); return }
@@ -82,15 +80,15 @@ export default function ProductDetails() {
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14">
         <div className="flex flex-col gap-3 sm:flex-row-reverse sm:items-start">
           <div className="relative min-w-0 flex-1 border border-line">
-            <Badge badge={product.badge} className="absolute left-4 top-4 z-10" />
-            <img src={image(photos[photo])} alt={`${`${product.product_name} ${product.season}`.trim()}, photo ${photo + 1} of ${photos.length}`} width="960" height="960" className="aspect-square w-full object-cover" />
+            <Badges product={product} className="absolute left-4 top-4 z-10" />
+            <img src={image(photos[photo])} alt={`${`${product.product_name} ${product.season}`.trim()}, photo ${photo + 1} of ${photos.length}`} width="960" height="960" className="aspect-square w-full bg-[#fff] object-contain" />
             {credit && <p className="border-t border-line px-3 py-2 text-xs text-faint">Photo: <a className="underline hover:text-white" href={credit.source_url} target="_blank" rel="noreferrer">{credit.author || credit.title}</a>, {credit.license_url ? <a className="underline hover:text-white" href={credit.license_url} target="_blank" rel="noreferrer">{credit.license}</a> : credit.license}. Cropped and resized.</p>}
           </div>
           {photos.length > 1 && (
             <div className="flex gap-3 sm:w-20 sm:flex-col">
               {photos.map((src, i) => (
                 <button key={src} onClick={() => setPhoto(i)} aria-label={`Show photo ${i + 1}`} aria-current={i === photo} className={`w-20 border transition-colors ${i === photo ? 'border-lime' : 'border-line hover:border-faint'}`}>
-                  <img src={image(src)} alt="" className="aspect-square w-full object-cover" />
+                  <img src={image(src)} alt="" className="aspect-square w-full bg-[#fff] object-contain" />
                 </button>
               ))}
             </div>

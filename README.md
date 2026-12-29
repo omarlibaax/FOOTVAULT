@@ -1,6 +1,6 @@
 # KICKZONE
 
-The project folder, database (`footvault_db`) and address (`footvault-shop`) keep their first name, FOOTVAULT.
+The database is `kickzone_db` and the address is `/kickzone-shop`. Shops installed under the project's first name: see step 2.
 
 Football and sports shop: React storefront and admin dashboard, PHP REST API, MySQL database.
 
@@ -25,17 +25,20 @@ You need XAMPP (PHP 8+) and Node.js 18+.
 1. **Start XAMPP.** Open the XAMPP Control Panel and start **Apache** and **MySQL**.
 
 2. **Create the database.** Open http://localhost/phpmyadmin, choose **Import**, select
-   `database/footvault_db.sql` and press **Import**. This creates `footvault_db` with 76 sample jerseys.
+   `database/kickzone_db.sql` and press **Import**. This creates `kickzone_db` with 76 sample jerseys.
    To add the 2020 to 2026 jerseys to a shop you already use, import `database/add_jerseys_2020_2026.sql` instead.
    Then import `database/upgrade_sports_store.sql`, followed by `database/catalog_2026_27.sql`, in that order. They add
    boots, balls, socks, referee, training and fitness products. Last, import
    `database/upgrade_demo_orders.sql`, which adds demo payments, tracking history and notifications. These three can be run
    again and keep your orders and edits.
-   Importing `footvault_db.sql` again resets the shop: every order, customer and product change is lost.
+   Importing `kickzone_db.sql` again resets the shop: every order, customer and product change is lost.
 
    Already have a working shop and only need the new prices? Import `database/update_prices.sql` alone. Orders and accounts stay.
+   Installed before 29 December 2026? Import `database/rename_to_kickzone.sql` first: it moves your data to `kickzone_db`,
+   then `database/update_badges.sql`, so badges are worked out by the shop. Product photos you uploaded are in the old shop
+   folder, `footvault-shop/uploads/products`: copy those that start with `jersey_` to `kickzone-shop/uploads/products`.
 
-3. **Build the site and copy it to XAMPP.** In a terminal inside `FOOTVAULT/frontend`:
+3. **Build the site and copy it to XAMPP.** In a terminal inside `KICKZONE/frontend`:
 
    ```powershell
    npm install
@@ -44,9 +47,9 @@ You need XAMPP (PHP 8+) and Node.js 18+.
    npm run deploy
    ```
 
-4. **Open http://localhost/footvault-shop**
+4. **Open http://localhost/kickzone-shop**
 
-`npm run deploy` copies the backend and the built site to `C:\xampp\htdocs\footvault-shop`. Run it again after any
+`npm run deploy` copies the backend and the built site to `C:\xampp\htdocs\kickzone-shop`. Run it again after any
 change. Uploaded images and your `config.local.php` in that folder are kept. If XAMPP is installed somewhere
 else, set `XAMPP_HTDOCS` to its `htdocs` folder first.
 
@@ -54,10 +57,10 @@ else, set `XAMPP_HTDOCS` to its `htdocs` folder first.
 
 | Role | Email | Password |
 |---|---|---|
-| Admin | `admin@footvault.test` | `Admin@12345` |
-| Customer | `customer@footvault.test` | `Customer@12345` |
+| Admin | `admin@kickzone.test` | `Admin@12345` |
+| Customer | `customer@kickzone.test` | `Customer@12345` |
 
-**Change both before the shop goes online** (Account > Password). The admin dashboard is at `/footvault-shop/admin`.
+**Change both before the shop goes online** (Account > Password). The admin dashboard is at `/kickzone-shop/admin`.
 
 ## Work on the code
 
@@ -78,7 +81,8 @@ something, copy `config.local.example.php` to `config.local.php` in the same fol
 ignores it. Run `npm run deploy` afterwards.
 
 - **Database:** `db_host`, `db_port`, `db_name`, `db_user`, `db_pass`
-- **Shipping:** `shipping_fee` (9.99), `free_shipping_over` (250.00)
+- **Shipping:** `shipping_districts` holds the fee for each district of Mogadishu, from 1.50 in Hodan, where the shop
+  is, to 3.00 in the farthest ones. `free_shipping_over` (250.00) makes delivery free for large orders
 - **Site address:** `app_url`, where customers return after paying online
 
 - **Dark and light mode:** the sun or moon button in the header, the mobile menu or the admin menu. Dark is the default and the
@@ -99,8 +103,15 @@ An admin cannot move a demo order forward until it is paid.
 
 ## Order tracking
 
-Pending, Confirmed, Processing, Packed, Shipped, Out for Delivery, Delivered. An admin opens **Orders**, picks the next
-status, adds an optional note and saves. Each change is stored in `order_status_history` with the time and the admin,
+Pending, Confirmed, Processing, Packed, Shipped, Out for Delivery, Delivered.
+
+- **Cash on Delivery:** the order waits at Pending until an admin presses **Approve order**. The number beside **Orders**
+  in the admin menu counts the orders that wait.
+- **EVC Plus Demo and Waafi Demo:** an approved payment confirms the order by itself. Until then it cannot move.
+- After that, one button in the orders list or on the order page moves the order to its next step. Steps cannot be
+  skipped. Delivering a cash order also records the payment.
+
+Each change is stored in `order_status_history` with the time and the admin,
 and the customer gets an in-app notification. An open order page checks for changes every 15 seconds and the bell every 20.
 Orders only move forward. Cancelling puts the items back in stock.
 
@@ -110,12 +121,12 @@ Orders only move forward. Cancelling puts the items back in stock.
 2. As the customer, buy a product with EVC Plus Demo. Choose **Not enough balance** first, then try again and approve.
 3. As the admin, open the order and move it step by step, with a note on one of the steps.
 4. Go back to the customer: the progress bar, the tracking history and the bell have changed.
-5. Open the admin dashboard: sales, revenue, orders by status, payment methods and best sellers include the order.
+5. Open the admin dashboard: sales, revenue, orders by status, payment methods and **Most bought products** include the order.
 
 ## Folders
 
 ```
-FOOTVAULT/
+KICKZONE/
   frontend/          React 18, Vite, Tailwind CSS, React Router, Axios, Lucide icons, Chart.js
     src/components/  Reusable parts (components/admin for the dashboard)
     src/pages/       Pages (account/ and admin/ inside)
@@ -130,7 +141,7 @@ FOOTVAULT/
     middleware/      Sessions, CSRF, access rights
     helpers/         Validation, cart pricing, orders, demo payments
     uploads/         Product images
-  database/          footvault_db.sql, add_jerseys_2020_2026.sql, upgrade_sports_store.sql, catalog_2026_27.sql,
+  database/          kickzone_db.sql, add_jerseys_2020_2026.sql, upgrade_sports_store.sql, catalog_2026_27.sql,
                      upgrade_demo_orders.sql
 ```
 
@@ -143,7 +154,7 @@ Requests that change data need the `X-CSRF-Token` header with the token from `GE
 | Area | Endpoints under `/api` |
 |---|---|
 | Auth | `GET auth/me` · `POST auth/register, login, logout` · `PUT auth/update-profile, change-password` |
-| Products | `GET products/index, show?id=, filters` · admin: `POST products/create, upload-image` · `PUT products/update` · `DELETE products/delete?id=` |
+| Products | `GET products/index, show?id=, filters` · admin: `POST products/create, upload-image` · `PUT products/update, set-status` · `DELETE products/delete?id=` |
 | Categories | `GET categories/index` · admin: `POST categories/create` · `PUT categories/update` · `DELETE categories/delete?id=` |
 | Cart | `GET cart/index` · `POST cart/add, merge, quote` · `PUT cart/update` · `DELETE cart/remove` |
 | Wishlist | `GET wishlist/index` · `POST wishlist/add` · `DELETE wishlist/remove?product_id=` |
@@ -171,7 +182,7 @@ The tables follow the project brief, with these extras:
 - `product_sizes`, `cart_items` and `order_items` have a `color`, so stock is kept per color and size.
 - `wishlist_items` and `product_reviews` hold saved products and customer reviews.
 - `image_credits` names the author and licence of each openly licensed photo. The product page shows it. Keep these rows as long as the photo is used.
-- `orders` stores the customer's contact details, city, country, subtotal and shipping fee. `user_id` is empty for guests.
+- `orders` stores the customer's contact details, district and city, country, subtotal and shipping fee. `user_id` is empty for guests.
 - `order_status_history` keeps every status an order has had. `notifications` holds the in-app messages.
 - `payments` has `is_demo`, `payer_phone` and `failure_reason`. There is one row for each try.
 - `users.is_active` lets an admin block an account.
@@ -180,7 +191,8 @@ The tables follow the project brief, with these extras:
 ## Drafts
 
 A product with `status = 'draft'` is hidden from customers. Products without a photo and the older sample
-designs are drafts. To sell one, open **Admin > Products**, upload a photo you have permission to use,
+designs are drafts. **Admin > Products** has an Active and a Draft button on every row, so a product with a photo can be
+shown or hidden without opening it. To sell one that has no photo, open **Admin > Products**, upload a photo you have permission to use,
 check the price and stock, and change the status to Active.
 
 ## Before going live
@@ -197,4 +209,4 @@ check the price and stock, and change the status to Active.
 |---|---|
 | "The shop cannot reach its database" | Start MySQL in XAMPP and import the SQL file. If MySQL has a password, set `db_pass`. |
 | Pages other than the homepage show 404 | Turn on `mod_rewrite` and `AllowOverride All` in Apache (both are on by default in XAMPP). |
-| Another folder than `/footvault-shop` | Set `VITE_BASE_PATH=/your-folder/` in `frontend/.env.local`, build, then copy the files there yourself. |
+| Another folder than `/kickzone-shop` | Set `VITE_BASE_PATH=/your-folder/` in `frontend/.env.local`, build, then copy the files there yourself. |

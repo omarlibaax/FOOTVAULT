@@ -12,13 +12,13 @@ export function ThemeProvider({ children }) {
   }, [theme])
   // Other open tabs follow along
   useEffect(() => {
-    const follow = (e) => { if (e.key === 'footvault_theme') setTheme(e.newValue === 'light' ? 'light' : 'dark') }
+    const follow = (e) => { if (e.key === 'kickzone_theme') setTheme(e.newValue === 'light' ? 'light' : 'dark') }
     window.addEventListener('storage', follow)
     return () => window.removeEventListener('storage', follow)
   }, [])
   const toggle = useCallback(() => setTheme((t) => {
     const next = t === 'light' ? 'dark' : 'light'
-    try { localStorage.setItem('footvault_theme', next) } catch { /* private browsing: the choice lasts until reload */ }
+    try { localStorage.setItem('kickzone_theme', next) } catch { /* private browsing: the choice lasts until reload */ }
     return next
   }), [])
   const value = useMemo(() => ({ theme, toggle }), [theme, toggle])

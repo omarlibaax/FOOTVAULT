@@ -21,7 +21,7 @@ export default function Checkout() {
   const [leaving, setLeaving] = useState(false)
   const navigate = useNavigate()
   const { values, setValues, set, field, busy, submit } = useForm({
-    full_name: '', email: '', phone: '', country: '', city: '', address: '', payment_method: 'cod',
+    full_name: '', email: '', phone: '', district: '', address: '', payment_method: 'cod',
   })
 
   useEffect(() => {
@@ -33,11 +33,15 @@ export default function Checkout() {
     return <Message title="Your cart is empty" text="Add a product before checking out."><Link className="btn-lime" to="/shop">Go to the shop</Link></Message>
   }
 
+  const districts = Object.keys(cart.shipping_districts).sort()
+  const shipping = cart.shipping ?? cart.shipping_districts[values.district] ?? null
+  const total = Math.round((cart.subtotal + (shipping || 0)) * 100) / 100
+
   const placeOrder = submit(async (form) => {
     try {
       const result = await orderApi.create({
         ...form,
-        expected_total: cart.total,
+        expected_total: total,
         ...(user ? {} : { items: cart.items.map(({ product_id, color, size, quantity }) => ({ product_id, color, size, quantity })) }),
       })
       setLeaving(true)
@@ -46,7 +50,8 @@ export default function Checkout() {
       else if (isDemo(form.payment_method)) navigate(`/pay/${result.order.id}`, { replace: true })
       else navigate(`/order/${result.order.id}`, { replace: true, state: { placed: true } })
     } catch (error) {
-      if (error.data?.items) setCart(error.data) // new prices or stock from the server
+      // New prices or stock from the server. The fee is worked out again here, for the chosen district.
+      if (error.data?.items) setCart({ ...error.data, shipping: error.data.shipping === 0 ? 0 : null })
       throw error
     }
   })
@@ -75,9 +80,11 @@ export default function Checkout() {
           <section aria-labelledby="delivery">
             <h2 id="delivery" className="mb-4 text-xl font-semibold">Delivery</h2>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Country" autoComplete="country-name" {...field('country')} />
-              <Field label="City" autoComplete="address-level2" {...field('city')} />
-              <Field className="sm:col-span-2" label="Delivery address" autoComplete="street-address" hint="Street, building and apartment" {...field('address')} />
+              <Field className="sm:col-span-2" as="select" label="District in Mogadishu" hint="We deliver from Hodan. The fee depends on the distance." {...field('district')}>
+                <option value="">Choose your district</option>
+                {districts.map((d) => <option key={d} value={d}>{d}{cart.shipping === 0 ? '' : `: ${money(cart.shipping_districts[d])}`}</option>)}
+              </Field>
+              <Field className="sm:col-span-2" label="Delivery address" autoComplete="street-address" hint="Street, house and a landmark nearby" {...field('address')} />
             </div>
           </section>
           <fieldset>
@@ -99,7 +106,7 @@ export default function Checkout() {
           <ul className="my-4 divide-y divide-line border-y border-line">
             {cart.items.map((l) => (
               <li key={`${l.product_id}-${l.color}-${l.size}`} className="flex items-center gap-3 py-3">
-                <img src={image(l.image)} alt="" className="h-16 w-16 shrink-0 object-cover" />
+                <img src={image(l.image)} alt="" className="h-16 w-16 shrink-0 bg-[#fff] object-contain" />
                 <div className="min-w-0 flex-1 text-sm">
                   <p className="font-medium">{l.product_name}</p>
                   <p className="text-mute">{variantText(l)}, quantity {l.quantity}</p>
@@ -109,7 +116,7 @@ export default function Checkout() {
               </li>
             ))}
           </ul>
-          <OrderSummary subtotal={cart.subtotal} shipping={cart.shipping} total={cart.total} />
+          <OrderSummary subtotal={cart.subtotal} shipping={shipping} total={total} unknown="Choose a district" />
           <button className="btn-lime mt-5 w-full" disabled={busy || blocked}>{busy ? 'Placing order…' : values.payment_method === 'online' ? 'Continue to payment' : isDemo(values.payment_method) ? 'Continue to demo payment' : 'Place order'}</button>
           <Link to="/cart" className="mt-3 block py-2 text-center text-sm text-mute hover:text-white">Edit cart</Link>
         </section>

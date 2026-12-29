@@ -25,7 +25,7 @@ set_exception_handler(function (Throwable $e): void {
     try {
         if (db()->inTransaction()) db()->rollBack();
     } catch (Throwable) {
-        json_error('The shop cannot reach its database. Check that MySQL is running and footvault_db is imported.', 503);
+        json_error('The shop cannot reach its database. Check that MySQL is running and kickzone_db is imported.', 503);
     }
     json_error('Something went wrong on the server. Please try again.', 500);
 });

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import PageHead from '../../components/admin/PageHead.jsx'
 import SearchBox from '../../components/admin/SearchBox.jsx'
+import StatusSwitch from '../../components/admin/StatusSwitch.jsx'
 import ConfirmDialog from '../../components/ConfirmDialog.jsx'
 import Pagination from '../../components/Pagination.jsx'
 import Price from '../../components/Price.jsx'
@@ -17,8 +18,11 @@ export default function Products() {
   const [ask, setAsk] = useState(null)
   const toast = useToast()
   const categories = useFetch(() => categoryApi.list())
-  const { data, error, loading, reload } = useFetch(() => productApi.list({ ...query, per_page: 15 }), [query])
+  const { data, error, loading, reload, setData } = useFetch(() => productApi.list({ ...query, per_page: 15 }), [query])
   const search = useCallback((term) => setQuery((q) => (q.search === term ? q : { ...q, search: term, page: 1 })), [])
+
+  // The row stays where it is, so a wrong press is easy to undo.
+  const changed = (product) => setData({ ...data, products: data.products.map((p) => (p.id === product.id ? { ...p, status: product.status, badges: product.badges } : p)) })
 
   const remove = (p) => setAsk({
     title: 'Delete this product?',
@@ -38,6 +42,7 @@ export default function Products() {
         </select>
         <select className="input !w-full sm:!w-auto" aria-label="Status" value={query.scope} onChange={(e) => setQuery({ ...query, scope: e.target.value, page: 1 })}>
           <option value="all">Active and drafts</option>
+          <option value="active">Active only</option>
           <option value="draft">Drafts only</option>
         </select>
       </div>
@@ -47,12 +52,13 @@ export default function Products() {
             {!data.products.length && <li className="p-6 text-mute">No products match this search.</li>}
             {data.products.map((p) => (
               <li key={p.id} className="flex items-center gap-3 p-3 sm:gap-4 sm:px-4">
-                {p.main_image ? <img src={image(p.main_image)} alt="" className="h-14 w-14 shrink-0 object-cover" /> : <span className="flex h-14 w-14 shrink-0 items-center justify-center border border-dashed border-faint text-[11px] text-faint">No photo</span>}
-                <div className="min-w-0 flex-1 md:grid md:grid-cols-[minmax(0,2fr)_1fr_1fr_1fr] md:items-center md:gap-4">
-                  <div className="min-w-0"><Link to={`/admin/products/${p.id}`} className="block truncate font-semibold hover:text-lime">{p.product_name}</Link><p className="truncate text-[13px] text-mute">{productLine(p)}{p.status === 'draft' && <span className="ml-2 text-warn">Draft</span>}</p></div>
+                {p.main_image ? <img src={image(p.main_image)} alt="" className="h-14 w-14 shrink-0 bg-[#fff] object-contain" /> : <span className="flex h-14 w-14 shrink-0 items-center justify-center border border-dashed border-faint text-[11px] text-faint">No photo</span>}
+                <div className="min-w-0 flex-1 md:grid md:grid-cols-[minmax(0,2fr)_1fr_1fr_1fr_auto] md:items-center md:gap-4">
+                  <div className="min-w-0"><Link to={`/admin/products/${p.id}`} className="block truncate font-semibold hover:text-lime">{p.product_name}</Link><p className="truncate text-[13px] text-mute">{productLine(p)}</p></div>
                   <Price product={p} />
                   <p className={`text-sm ${p.stock ? 'text-mute' : 'text-danger'}`}>{p.stock ? `${p.stock} in stock` : 'Sold out'}</p>
-                  <p className="hidden text-sm text-mute md:block">{p.badge || 'No badge'}</p>
+                  <p className="hidden text-sm text-mute md:block">{p.badges.join(', ') || 'No badge'}</p>
+                  <div className="mt-2 md:mt-0"><StatusSwitch product={p} onChange={changed} /></div>
                 </div>
                 <div className="flex shrink-0">
                   <Link to={`/admin/products/${p.id}`} className="icon-btn" aria-label={`Edit ${p.product_name}`}><Pencil size={17} /></Link>

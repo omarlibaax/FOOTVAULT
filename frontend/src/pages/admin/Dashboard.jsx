@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import PageHead from '../../components/admin/PageHead.jsx'
 import BreakdownChart from '../../components/admin/BreakdownChart.jsx'
 import SalesChart from '../../components/admin/SalesChart.jsx'
+import TopProducts from '../../components/admin/TopProducts.jsx'
 import OrdersTable from '../../components/OrdersTable.jsx'
 import { LoadError, Loading } from '../../components/States.jsx'
 import { useFetch } from '../../hooks/useFetch.js'
@@ -48,10 +49,11 @@ export default function Dashboard() {
         </div>
         <SalesChart data={data.chart} />
       </section>
+      <div className={`transition-opacity ${loading ? 'opacity-60' : ''}`}><TopProducts rows={data.top_products} days={days} /></div>
       <div className={`mt-6 grid items-start gap-6 md:grid-cols-2 xl:grid-cols-3 transition-opacity ${loading ? 'opacity-60' : ''}`}>
         <BreakdownChart title="Orders by status" rows={statuses} empty={`No orders in the last ${days} days.`} />
         <BreakdownChart title="Sales by payment method" rows={data.by_method.map((r) => ({ ...r, label: PAYMENT_METHODS[r.label] }))} format={money} empty={`No sales in the last ${days} days.`} />
-        <BreakdownChart title="Best sellers" rows={data.top_products} format={(n) => `${n} sold`} empty={`No sales in the last ${days} days.`} />
+        <BreakdownChart title="Most bought types" rows={data.by_type} format={(n) => `${n} sold`} empty={`No sales in the last ${days} days.`} />
       </div>
       <p className="mt-3 text-sm text-mute">{data.new_customers} new customer{data.new_customers === 1 ? '' : 's'} in the last {days} days.</p>
 

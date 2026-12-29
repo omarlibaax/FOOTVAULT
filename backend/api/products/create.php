@@ -7,11 +7,12 @@ require_admin();
 [$p, $sizes, $images, $categoryIds] = validate_product(input());
 
 $pdo = db();
+if ($p['sku'] === null) lock_skus();
 $pdo->beginTransaction();
 $columns = array_keys($p);
 query('INSERT INTO products (' . implode(', ', $columns) . ') VALUES (' . implode(', ', array_fill(0, count($p), '?')) . ')', array_values($p));
 $id = (int) $pdo->lastInsertId();
-if ($p['sku'] === null) query("UPDATE products SET sku = CONCAT('FV-', LPAD(id, 5, '0')) WHERE id = ?", [$id]);
+if ($p['sku'] === null) assign_sku($id, $p['product_type']);
 save_product_relations($id, $sizes, $images, $categoryIds);
 $pdo->commit();
 

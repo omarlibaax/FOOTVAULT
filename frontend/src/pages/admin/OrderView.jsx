@@ -8,7 +8,7 @@ import { LoadError, Loading } from '../../components/States.jsx'
 import { useToast } from '../../context/ToastContext.jsx'
 import { useFetch } from '../../hooks/useFetch.js'
 import { orderApi } from '../../services/api.js'
-import { ORDER_STEPS } from '../../services/format.js'
+import { awaitsPayment, nextStep } from '../../services/format.js'
 
 export default function OrderView() {
   const { id } = useParams()
@@ -23,23 +23,24 @@ export default function OrderView() {
     const result = await orderApi.updateStatus(order.id, status, note)
     setData(result.data)
     toast.success(result.message)
+    window.dispatchEvent(new Event('orders-changed'))
   }
   const click = async (status) => {
     setBusy(true)
     try { await update(status) } catch (e) { toast.error(e.message); reload() } finally { setBusy(false) }
   }
-  const later = order.order_status === 'cancelled' ? [] : ORDER_STEPS.slice(ORDER_STEPS.indexOf(order.order_status) + 1)
-  const waiting = order.payment_method !== 'cod' && order.payment_status === 'pending'
+  const open = order.order_status !== 'cancelled' && !!nextStep(order.order_status)
+  const waiting = awaitsPayment(order)
 
   return (
     <>
       <PageHead title={`Order ${order.order_number}`} back={['Orders', '/admin/orders']}>
-        {later.length > 0 && <button className="btn-danger" disabled={busy} onClick={() => setAsk({ title: 'Cancel this order?', text: 'The items go back into stock and the order cannot be reopened.', confirm: 'Cancel order', action: () => update('cancelled') })}>Cancel order</button>}
+        {open && <button className="btn-danger" disabled={busy} onClick={() => setAsk({ title: 'Cancel this order?', text: 'The items go back into stock and the order cannot be reopened.', confirm: 'Cancel order', action: () => update('cancelled') })}>Cancel order</button>}
         {order.order_status === 'cancelled' && order.payment_status === 'paid' && <button className="btn-lime" disabled={busy} onClick={() => click('refunded')}>Mark as refunded</button>}
       </PageHead>
-      {waiting && later.length > 0 && <p className="mb-4 border border-warn/50 p-4 text-sm">Waiting for the customer to pay. The order can move on once the payment is recorded.</p>}
-      {!waiting && later.length > 0 && <StatusForm key={order.id} steps={later} onSave={update} />}
-      <OrderDetails order={order} />
+      {waiting && <p className="mb-4 border border-warn/50 p-4 text-sm">Waiting for the customer to pay. When the payment is approved, the order is confirmed by itself and you can prepare it.</p>}
+      {!waiting && open && <StatusForm key={order.id} order={order} onDone={(result) => (result ? setData(result) : reload())} />}
+      <OrderDetails order={order} admin />
       <p className="mt-6 text-sm text-mute">{order.user_id ? <Link className="link" to={`/admin/customers/${order.user_id}`}>View this customer</Link> : 'Placed as a guest, without an account.'}</p>
       <ConfirmDialog ask={ask} onClose={() => setAsk(null)} />
     </>

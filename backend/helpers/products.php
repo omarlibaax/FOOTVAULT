@@ -16,6 +16,59 @@ const POPULAR_TEAMS = [
 const SOLD_COUNT = "(SELECT COALESCE(SUM(oi.quantity), 0) FROM order_items oi JOIN orders o ON o.id = oi.order_id
     WHERE oi.product_id = p.id AND o.order_status <> 'cancelled')";
 
+/** Product code prefixes. Codes run in sequence per prefix: KZ-SOC-206, KZ-SOC-207... */
+const SKU_PREFIXES = [
+    'Jersey' => 'JER', 'Boots' => 'BOT', 'Socks' => 'SOC', 'Referee equipment' => 'REF', 'Football' => 'BAL', 'Goalkeeper gloves' => 'GLV', 'Shin guards' => 'PRO',
+    'Bag' => 'BAG', 'Bottle' => 'BAG', 'Training equipment' => 'TRN', 'Sportswear' => 'SPW', 'Fitness' => 'FIT',
+];
+
+/** The next free product code for a type. */
+function next_sku(string $type): string
+{
+    $prefix = 'KZ-' . (SKU_PREFIXES[$type] ?? 'PRD') . '-';
+    $last = (int) query('SELECT MAX(CAST(SUBSTRING(sku, ?) AS UNSIGNED)) FROM products WHERE sku REGEXP ?', [strlen($prefix) + 1, "^{$prefix}[0-9]+$"])->fetchColumn();
+    return $prefix . str_pad((string) ($last + 1), $type === 'Jersey' ? 4 : 3, '0', STR_PAD_LEFT);
+}
+
+/** Give a product its code. Call lock_skus() before the transaction starts. */
+function assign_sku(int $id, string $type): void
+{
+    query('UPDATE products SET sku = ? WHERE id = ?', [next_sku($type), $id]);
+}
+
+/** Keeps two admins who save together from getting the same code. Released when the request ends. */
+function lock_skus(): void
+{
+    query("SELECT GET_LOCK('kickzone_sku', 10)")->fetchColumn();
+}
+
+/** Really new: the 12 latest products, for 30 days after they were added. */
+function new_product_ids(): array
+{
+    static $ids = null;
+    return $ids ??= array_map('intval', query("SELECT id FROM products WHERE status = 'active' AND created_at >= NOW() - INTERVAL 30 DAY ORDER BY created_at DESC, id DESC LIMIT 12")->fetchAll(PDO::FETCH_COLUMN));
+}
+
+/** Real best sellers: the 5 most sold products, once at least 3 pieces were bought. */
+function bestseller_ids(): array
+{
+    static $ids = null;
+    return $ids ??= array_map('intval', query("SELECT i.product_id FROM order_items i JOIN orders o ON o.id = i.order_id
+        WHERE o.order_status <> 'cancelled' AND i.product_id IS NOT NULL GROUP BY i.product_id HAVING SUM(i.quantity) >= 3 ORDER BY SUM(i.quantity) DESC, i.product_id LIMIT 5")->fetchAll(PDO::FETCH_COLUMN));
+}
+
+/** The badges on a product: its discount, then Bestseller or New. An admin's own choice comes before the automatic one. */
+function product_badges(array $p): array
+{
+    $badges = [];
+    if ($p['sale_price'] !== null) $badges[] = '-' . max(1, (int) round((1 - $p['sale_price'] / $p['price']) * 100)) . '%';
+    $id = (int) $p['id'];
+    if (in_array($p['badge'], ['New', 'Bestseller'], true)) $badges[] = $p['badge'];
+    elseif (in_array($id, bestseller_ids(), true)) $badges[] = 'Bestseller';
+    elseif (in_array($id, new_product_ids(), true)) $badges[] = 'New';
+    return $badges;
+}
+
 /** Turn product rows into API objects, loading sizes for all of them in one query. */
 function present_products(array $rows): array
 {
@@ -54,6 +107,7 @@ function present_products(array $rows): array
         'hero_image' => $p['hero_image'],
         'is_featured' => (bool) $p['is_featured'],
         'badge' => $p['badge'],
+        'badges' => product_badges($p),
         'created_at' => $p['created_at'],
         'sizes' => $sizes[$p['id']] ?? [],
         'colors' => array_values(array_unique(array_filter(array_column($sizes[$p['id']] ?? [], 'color'), 'strlen'))),
@@ -79,7 +133,7 @@ function validate_product(array $data, ?int $id = null): array
     $v = new Validator($data);
     $p = [
         'product_name' => $v->text('product_name', 'a product name', 2, 160),
-        'brand'        => $v->text('brand', 'a brand', 2, 60),
+        'brand'        => $v->text('brand', 'a brand', 0, 60),
         'product_type' => $v->text('product_type', 'a product type', 2, 40),
         'model'        => $v->text('model', 'a model', 0, 80),
         'surface'      => empty($data['surface']) ? null : $v->oneOf('surface', 'a playing surface', SURFACES),
@@ -96,8 +150,11 @@ function validate_product(array $data, ?int $id = null): array
         'badge'        => null,
         'is_featured'  => empty($data['is_featured']) ? 0 : 1,
     ];
+    // Teams belong to jerseys and the ground type to boots. Anything else never keeps them.
+    if ($p['product_type'] !== 'Jersey') $p = ['club_name' => '', 'league' => '', 'team_type' => null, 'kit_type' => null, 'season' => ''] + $p;
+    if ($p['product_type'] !== 'Boots') $p['surface'] = null;
     if ($p['product_type'] === 'Jersey') {
-        foreach (['club_name' => 'Enter a club or national team.', 'team_type' => 'Choose club or national team.', 'kit_type' => 'Choose a jersey type.', 'season' => 'Enter a season.'] as $field => $message) {
+        foreach (['club_name' => 'Choose a club or national team.', 'team_type' => 'Choose club or national team.', 'kit_type' => 'Choose a jersey type.', 'season' => 'Choose a season.'] as $field => $message) {
             if (!$p[$field]) $v->errors[$field] ??= $message;
         }
     }
@@ -107,7 +164,7 @@ function validate_product(array $data, ?int $id = null): array
         $p['sale_price'] = money($data['sale_price']);
         if (!$p['sale_price'] || $p['sale_price'] >= $p['price']) $v->errors['sale_price'] = 'The discount price must be above 0 and below the normal price.';
     }
-    if (!empty($data['badge'])) $p['badge'] = $v->oneOf('badge', 'a badge', ['New', 'Bestseller', 'Sale']);
+    if (!empty($data['badge'])) $p['badge'] = $v->oneOf('badge', 'a badge', ['New', 'Bestseller']);
 
     foreach (['main_image' => 'main', 'hero_image' => 'homepage'] as $field => $label) {
         $p[$field] = text($data, $field);

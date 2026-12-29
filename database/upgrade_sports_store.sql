@@ -1,7 +1,7 @@
 -- Turns the jersey shop into a full football and sports store.
 -- Adds columns and tables only: orders, customers and existing products are kept.
 -- Safe to run more than once. Needs MariaDB 10.4+ (the version in XAMPP).
-USE footvault_db;
+USE kickzone_db;
 SET NAMES utf8mb4;
 
 -- ------------------------------------------------------------- products
@@ -23,7 +23,7 @@ ALTER TABLE products
   ADD INDEX IF NOT EXISTS idx_products_league (league),
   ADD INDEX IF NOT EXISTS idx_products_status (status, created_at);
 
-UPDATE products SET sku = CONCAT('FV-JER-', LPAD(id, 4, '0')) WHERE sku IS NULL;
+UPDATE products SET sku = CONCAT('KZ-JER-', LPAD(id, 4, '0')) WHERE sku IS NULL;
 UPDATE products SET brand = 'KICKZONE' WHERE brand = '' AND description LIKE '%A KICKZONE design%';
 UPDATE products SET league = CASE
     WHEN club_name IN ('Man United','Man City','Liverpool','Arsenal','Chelsea','Tottenham','Newcastle','Aston Villa','Everton','West Ham') THEN 'Premier League'

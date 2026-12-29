@@ -5,8 +5,8 @@ import { useAuth } from './AuthContext.jsx'
 const CartContext = createContext(null)
 export const useCart = () => useContext(CartContext)
 
-const EMPTY = { items: [], count: 0, subtotal: 0, shipping: 0, total: 0, free_shipping_over: 0 }
-const KEY = 'footvault_cart'
+const EMPTY = { items: [], count: 0, subtotal: 0, shipping: 0, total: 0, free_shipping_over: 0, shipping_districts: {} }
+const KEY = 'kickzone_cart'
 
 /** Guests keep only product, size and quantity in the browser. Prices always come from the server. */
 const guestCart = {

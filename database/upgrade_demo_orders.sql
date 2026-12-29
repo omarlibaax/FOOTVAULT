@@ -1,7 +1,7 @@
 -- Simulated payments, seven-step delivery tracking and in-app notifications.
 -- Adds columns and tables only: existing orders, customers and products are kept.
 -- Safe to run more than once. Needs MariaDB 10.4+ (the version in XAMPP).
-USE footvault_db;
+USE kickzone_db;
 SET NAMES utf8mb4;
 
 -- evc_demo and waafi_demo are SIMULATED. No payment company is contacted and no money moves.

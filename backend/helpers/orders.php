@@ -11,14 +11,14 @@ const STATUS_MESSAGES = [
     'cancelled'        => ['Order cancelled', 'Order %s was cancelled.'],
 ];
 
-/** Example: FV-261223-7KQ2MX. The random part cannot be guessed from other orders. */
+/** Example: KZ-261223-7KQ2MX. The random part cannot be guessed from other orders. */
 function new_order_number(): string
 {
     $alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
     do {
         $code = '';
         for ($i = 0; $i < 6; $i++) $code .= $alphabet[random_int(0, 31)];
-        $number = 'FV-' . gmdate('ymd') . '-' . $code;
+        $number = 'KZ-' . gmdate('ymd') . '-' . $code;
     } while (query('SELECT 1 FROM orders WHERE order_number = ?', [$number])->fetchColumn());
     return $number;
 }

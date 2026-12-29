@@ -46,13 +46,15 @@ function available_stock(int $productId, string $color, string $size): int
                         WHERE s.product_id = ? AND s.color = ? AND s.size = ?", [$productId, $color, $size])->fetchColumn();
 }
 
-function shipping_for(float $subtotal): float
+/** The delivery fee for a district. Null means the customer has not chosen one yet. */
+function shipping_for(float $subtotal, ?string $district): ?float
 {
-    return $subtotal <= 0 || $subtotal >= config('free_shipping_over') ? 0.0 : (float) config('shipping_fee');
+    if ($subtotal <= 0 || $subtotal >= config('free_shipping_over')) return 0.0;
+    return $district === null ? null : (float) config('shipping_districts')[$district];
 }
 
 /** Price a list of lines from the database. Prices sent by the browser are never used. */
-function price_cart(array $items, bool $lock = false): array
+function price_cart(array $items, bool $lock = false, ?string $district = null): array
 {
     $lines = [];
     $subtotal = 0.0;
@@ -84,10 +86,11 @@ function price_cart(array $items, bool $lock = false): array
         $count += $qty;
     }
     $subtotal = round($subtotal, 2);
-    $shipping = shipping_for($subtotal);
+    $shipping = shipping_for($subtotal, $district);
     return [
         'items' => $lines, 'count' => $count, 'subtotal' => $subtotal, 'shipping' => $shipping,
-        'total' => round($subtotal + $shipping, 2), 'free_shipping_over' => (float) config('free_shipping_over'),
+        'total' => round($subtotal + ($shipping ?? 0), 2), 'free_shipping_over' => (float) config('free_shipping_over'),
+        'shipping_districts' => config('shipping_districts'),
     ];
 }
 

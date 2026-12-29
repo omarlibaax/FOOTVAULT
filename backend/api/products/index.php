@@ -39,7 +39,12 @@ if ($types = $list('type')) $add('p.product_type IN (' . $in($types) . ')', ...$
 if (($min = money($_GET['min_price'] ?? null)) !== null) $add('COALESCE(p.sale_price, p.price) >= ?', $min);
 if (($max = money($_GET['max_price'] ?? null)) !== null) $add('COALESCE(p.sale_price, p.price) <= ?', $max);
 if (text($_GET, 'sale') === '1') $add('p.sale_price IS NOT NULL');
-if (in_array($badge = text($_GET, 'badge'), ['New', 'Bestseller', 'Sale'], true)) $add('p.badge = ?', $badge);
+$badge = text($_GET, 'badge');
+if ($badge === 'Sale') $add('p.sale_price IS NOT NULL');
+elseif (in_array($badge, ['New', 'Bestseller'], true)) {
+    $ids = $badge === 'New' ? array_diff(new_product_ids(), bestseller_ids()) : bestseller_ids();
+    $add("(p.badge = ? OR (COALESCE(p.badge, 'Sale') = 'Sale' AND p.id IN (" . implode(',', $ids ?: [0]) . ')))', $badge);
+}
 if (text($_GET, 'featured') === '1') $add('p.is_featured = 1');
 
 $teams = implode(',', array_map(fn($t) => db()->quote($t), POPULAR_TEAMS));

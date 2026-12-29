@@ -18,7 +18,10 @@ if (text($_GET, 'scope') === 'all') {
     $where[] = 'o.user_id = ?';
     $params[] = $user['id'];
 }
-if (in_array($status = text($_GET, 'status'), [...ORDER_FLOW, 'cancelled'], true)) {
+if (text($_GET, 'status') === 'to_approve') {
+    // Unpaid demo and online orders wait for the customer, not for the shop.
+    $where[] = "o.order_status = 'pending' AND (o.payment_method = 'cod' OR o.payment_status = 'paid')";
+} elseif (in_array($status = text($_GET, 'status'), [...ORDER_FLOW, 'cancelled'], true)) {
     $where[] = 'o.order_status = ?';
     $params[] = $status;
 }

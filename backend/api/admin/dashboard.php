@@ -32,7 +32,18 @@ json_ok([
     'new_customers' => (int) query("SELECT COUNT(*) FROM users o WHERE role = 'customer' AND $since")->fetchColumn(),
     'by_status' => $counts("SELECT o.order_status AS label, COUNT(*) AS value FROM orders o WHERE $since GROUP BY o.order_status"),
     'by_method' => $counts("SELECT o.payment_method AS label, SUM(o.total_amount) AS value FROM orders o WHERE $sold AND $since GROUP BY o.payment_method ORDER BY value DESC"),
-    'top_products' => $counts("SELECT i.product_name AS label, SUM(i.quantity) AS value FROM order_items i JOIN orders o ON o.id = i.order_id WHERE $sold AND $since GROUP BY i.product_name ORDER BY value DESC, label LIMIT 5"),
+    'by_type' => $counts("SELECT COALESCE(p.product_type, 'Deleted products') AS label, SUM(i.quantity) AS value FROM order_items i JOIN orders o ON o.id = i.order_id
+        LEFT JOIN products p ON p.id = i.product_id WHERE $sold AND $since GROUP BY COALESCE(p.product_type, 'Deleted products') ORDER BY value DESC, label LIMIT 6"),
+    // Counted per product, not per name, so renaming a product does not split its sales. Deleted products keep their old name.
+    'top_products' => array_map(fn($r) => [
+        'id' => $r['id'] === null ? null : (int) $r['id'], 'label' => $r['label'], 'image' => $r['image'],
+        'value' => (int) $r['value'], 'orders' => (int) $r['orders'], 'sales' => (float) $r['sales'], 'stock' => $r['stock'] === null ? null : (int) $r['stock'],
+    ], query("SELECT p.id, COALESCE(p.product_name, MAX(i.product_name)) AS label, p.main_image AS image, SUM(i.quantity) AS value,
+                     COUNT(DISTINCT o.id) AS orders, SUM(i.quantity * i.unit_price) AS sales,
+                     (SELECT SUM(s.stock_quantity) FROM product_sizes s WHERE s.product_id = p.id) AS stock
+              FROM order_items i JOIN orders o ON o.id = i.order_id LEFT JOIN products p ON p.id = i.product_id
+              WHERE $sold AND $since GROUP BY p.id, p.product_name, p.main_image, IF(p.id IS NULL, i.product_name, '')
+              ORDER BY value DESC, sales DESC, label LIMIT 10")->fetchAll()),
     'total_orders' => (int) $totals['orders'],
     'pending_orders' => (int) $totals['pending'],
     'total_products' => (int) query('SELECT COUNT(*) FROM products')->fetchColumn(),

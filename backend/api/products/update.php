@@ -9,9 +9,10 @@ $before = find_product($id);
 [$p, $sizes, $images, $categoryIds] = validate_product(input(), $id);
 
 $pdo = db();
+if ($p['sku'] === null) lock_skus();
 $pdo->beginTransaction();
 query('UPDATE products SET ' . implode(', ', array_map(fn($c) => "$c = ?", array_keys($p))) . ' WHERE id = ?', [...array_values($p), $id]);
-if ($p['sku'] === null) query("UPDATE products SET sku = CONCAT('FV-', LPAD(id, 5, '0')) WHERE id = ?", [$id]);
+if ($p['sku'] === null) assign_sku($id, $p['product_type']);
 save_product_relations($id, $sizes, $images, $categoryIds);
 $pdo->commit();
 

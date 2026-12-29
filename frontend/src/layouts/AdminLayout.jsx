@@ -5,6 +5,7 @@ import Logo from '../components/Logo.jsx'
 import ThemeToggle from '../components/ThemeToggle.jsx'
 import Drawer from '../components/Drawer.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
+import { orderApi } from '../services/api.js'
 
 const LINKS = [
   ['Dashboard', '/admin', LayoutDashboard],
@@ -14,7 +15,7 @@ const LINKS = [
   ['Customers', '/admin/customers', Users],
 ]
 
-function Nav() {
+function Nav({ waiting }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const item = 'flex min-h-11 w-full items-center gap-3 rounded-sm px-3 text-sm transition-colors'
@@ -24,6 +25,7 @@ function Nav() {
         {LINKS.map(([label, to, Icon]) => (
           <NavLink key={to} to={to} end={to === '/admin'} className={({ isActive }) => `${item} ${isActive ? 'bg-raised font-semibold text-lime' : 'text-mute hover:bg-panel hover:text-white'}`}>
             <Icon size={18} strokeWidth={1.75} aria-hidden /> {label}
+            {label === 'Orders' && waiting > 0 && <span className="ml-auto rounded-full bg-lime px-2 text-xs font-semibold leading-5 text-ink">{waiting}<span className="sr-only"> waiting for approval</span></span>}
           </NavLink>
         ))}
       </nav>
@@ -40,18 +42,27 @@ function Nav() {
 export default function AdminLayout() {
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
+  const [waiting, setWaiting] = useState(0)
+  // Orders that wait for approval: checked on every page, after each step and twice a minute.
+  useEffect(() => {
+    const count = () => { if (!document.hidden) orderApi.list({ scope: 'all', status: 'to_approve', per_page: 1 }).then((d) => setWaiting(d.pagination.total)).catch(() => {}) }
+    count()
+    const timer = setInterval(count, 30000)
+    window.addEventListener('orders-changed', count)
+    return () => { clearInterval(timer); window.removeEventListener('orders-changed', count) }
+  }, [pathname])
   useEffect(() => { setOpen(false); window.scrollTo(0, 0) }, [pathname])
   return (
     <div className="lg:flex">
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line p-4 lg:flex">
         <div className="mb-8 px-3 pt-3"><Logo to="/admin" /></div>
-        <Nav />
+        <Nav waiting={waiting} />
       </aside>
       <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line bg-ink px-4 lg:hidden">
         <button className="icon-btn -ml-2" onClick={() => setOpen(true)} aria-label="Open admin menu"><Menu size={22} /></button>
         <Logo to="/admin" />
       </header>
-      <Drawer open={open} onClose={() => setOpen(false)} side="left" title="Admin"><Nav /></Drawer>
+      <Drawer open={open} onClose={() => setOpen(false)} side="left" title="Admin"><Nav waiting={waiting} /></Drawer>
       <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-10"><div className="mx-auto max-w-[1200px]"><Outlet /></div></main>
     </div>
   )

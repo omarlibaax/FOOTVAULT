@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { SURFACES } from '../services/format.js'
 
 function Checks({ title, name, options, selected, toggle }) {
   if (!options.length) return null
@@ -72,7 +73,7 @@ export default function FilterPanel({ options, params, change }) {
         Sale items only
       </label>
       <Checks title="Brand" name="brand" options={names(options.brands)} selected={list('brand')} toggle={toggle} />
-      <Checks title="Playing surface" name="surface" options={names(options.surfaces)} selected={list('surface')} toggle={toggle} />
+      <Checks title="Boots made for" name="surface" options={names(options.surfaces).map((o) => ({ ...o, label: SURFACES[o.value] }))} selected={list('surface')} toggle={toggle} />
       <Checks title="League" name="league" options={names(options.leagues)} selected={list('league')} toggle={toggle} />
       {team !== 'national' && <Checks title="Club" name="club" options={names(options.clubs)} selected={list('club')} toggle={toggle} />}
       {team !== 'club' && <Checks title="National team" name="club" options={names(options.national_teams)} selected={list('club')} toggle={toggle} />}

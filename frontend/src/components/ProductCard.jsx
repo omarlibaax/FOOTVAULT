@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ShoppingBag } from 'lucide-react'
-import Badge from './Badge.jsx'
+import Badges from './Badge.jsx'
 import Price from './Price.jsx'
 import SizePicker from './SizePicker.jsx'
 import Stars from './Stars.jsx'
@@ -35,8 +35,8 @@ export default function ProductCard({ product }) {
   return (
     <article className="group relative flex flex-col border border-line bg-tile transition-colors duration-300 hover:border-faint">
       <Link to={url} className="relative block overflow-hidden" tabIndex={-1} aria-hidden>
-        <Badge badge={product.stock ? product.badge : 'Sold out'} className="absolute left-3 top-3 z-10" />
-        <img src={image(product.main_image)} alt="" loading="lazy" width="960" height="960" className="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+        <Badges product={product} className="absolute left-3 right-14 top-3 z-10" />
+        <img src={image(product.main_image)} alt="" loading="lazy" width="960" height="960" className="aspect-square w-full bg-[#fff] object-contain transition-transform duration-500 group-hover:scale-[1.04]" />
       </Link>
       <WishlistButton product={product} className="absolute right-2 top-2 z-10" />
       <div className="flex flex-1 flex-col px-3 pb-3 pt-2 sm:px-4 sm:pb-4">

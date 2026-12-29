@@ -8,7 +8,7 @@ import { useToast } from '../context/ToastContext.jsx'
 import { useFetch } from '../hooks/useFetch.js'
 import { useTitle } from '../hooks/useTitle.js'
 import { orderApi, paymentApi } from '../services/api.js'
-import { isDemo } from '../services/format.js'
+import { awaitsPayment, isDemo } from '../services/format.js'
 
 /** Order confirmation, details and tracking, for customers and guests. */
 export default function Order() {
@@ -22,7 +22,7 @@ export default function Order() {
   const checked = useRef(false)
   const order = data?.order
   useTitle(order ? `Order ${order.order_number}` : 'Order')
-  const unpaid = order && order.payment_method !== 'cod' && order.payment_status === 'pending' && order.order_status !== 'cancelled'
+  const unpaid = order && awaitsPayment(order)
   const moving = order && !['delivered', 'cancelled'].includes(order.order_status)
   const unpaidOnline = order?.payment_method === 'online' && order.payment_status === 'pending' && order.order_status !== 'cancelled'
 
@@ -80,6 +80,7 @@ export default function Order() {
       <h1 className="text-2xl font-semibold tracking-tight">Order {order.order_number}</h1>
       <OrderDetails order={order} />
       <div className="mt-8 flex flex-wrap gap-3">
+        {user?.role === 'admin' && <Link to={`/admin/orders/${order.id}`} className="btn-lime">Manage this order</Link>}
         {user && <Link to="/account" className="btn-line">Your orders</Link>}
         <Link to="/shop" className="btn-line">Continue Shopping</Link>
       </div>

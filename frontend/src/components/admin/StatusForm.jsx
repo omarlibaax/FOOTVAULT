@@ -1,24 +1,22 @@
+import { useState } from 'react'
 import Field from '../Field.jsx'
+import NextStep from './NextStep.jsx'
 import { statusLabel } from '../StatusPill.jsx'
-import { useForm } from '../../hooks/useForm.js'
+import { ORDER_STEPS, ORDER_TASKS, nextStep } from '../../services/format.js'
 
-/** Move an order to its next delivery step, with an optional note for the customer. */
-export default function StatusForm({ steps, onSave }) {
-  const { field, busy, submit, setValues } = useForm({ order_status: steps[0], note: '' })
+/** What to do now with this order, and one button that finishes the step. */
+export default function StatusForm({ order, onDone }) {
+  const [note, setNote] = useState('')
+  const at = ORDER_STEPS.indexOf(order.order_status)
   return (
-    <form
-      noValidate
-      className="card mb-8 grid items-start gap-4 p-5 md:grid-cols-[220px_minmax(0,1fr)_auto]"
-      onSubmit={submit(async (v) => {
-        await onSave(v.order_status, v.note)
-        setValues({ order_status: steps[steps.indexOf(v.order_status) + 1], note: '' })
-      })}
-    >
-      <Field as="select" label="Delivery status" {...field('order_status')}>
-        {steps.map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}
-      </Field>
-      <Field label="Note for the customer (optional)" maxLength={255} autoComplete="off" {...field('note')} />
-      <button className="btn-lime md:mt-[26px]" disabled={busy}>{busy ? 'Saving…' : 'Update status'}</button>
-    </form>
+    <section aria-labelledby="next" className="card mb-8 p-5">
+      <p className="text-[13px] text-faint">Step {at + 1} of {ORDER_STEPS.length}: {statusLabel(order.order_status)}</p>
+      <h2 id="next" className="mt-1 text-lg font-semibold">{order.order_status === 'pending' ? 'This order waits for your approval' : `Next: ${statusLabel(nextStep(order.order_status))}`}</h2>
+      <p className="mt-1 text-mute">{ORDER_TASKS[order.order_status][1]}</p>
+      <div className="mt-4 grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_auto]">
+        <Field label="Note for the customer (optional)" name="note" maxLength={255} autoComplete="off" value={note} onChange={(e) => setNote(e.target.value)} />
+        <div className="md:mt-[26px]"><NextStep order={order} note={note} onDone={(data) => { if (data) setNote(''); onDone(data) }} /></div>
+      </div>
+    </section>
   )
 }

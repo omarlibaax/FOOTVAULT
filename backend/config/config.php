@@ -7,12 +7,12 @@
 $defaults = [
     'db_host' => '127.0.0.1',
     'db_port' => 3306,
-    'db_name' => 'footvault_db',
+    'db_name' => 'kickzone_db',
     'db_user' => 'root',
     'db_pass' => '',
 
     // Address customers use to open the shop. Stripe sends them back here.
-    'app_url' => 'http://localhost/footvault-shop',
+    'app_url' => 'http://localhost/kickzone-shop',
 
     // Other origins allowed to call the API with cookies. Leave empty when the
     // site and the API share an address (the default, also through Vite's proxy).
@@ -20,7 +20,17 @@ $defaults = [
 
     // Money
     'currency'            => 'usd',
-    'shipping_fee'        => 9.99,
+    // Delivery is inside Mogadishu. The shop is in Hodan, so the fee grows with the distance from there.
+    'delivery_city'       => 'Mogadishu',
+    'delivery_country'    => 'Somalia',
+    'shipping_districts'  => [
+        'Hodan' => 1.50,
+        'Howlwadaag' => 2.00, 'Waberi' => 2.00, 'Wadajir' => 2.00, 'Warta Nabadda (Wardhigley)' => 2.00,
+        'Bondhere' => 2.50, 'Daynile' => 2.50, 'Dharkenley' => 2.50, 'Hamar Jajab' => 2.50, 'Hamar Weyne' => 2.50,
+        'Shangani' => 2.50, 'Shibis' => 2.50, 'Yaqshid' => 2.50,
+        'Abdiaziz' => 3.00, 'Darussalam' => 3.00, 'Garasbaley' => 3.00, 'Gubadley' => 3.00, 'Heliwa' => 3.00,
+        'Kahda' => 3.00, 'Karan' => 3.00,
+    ],
     'free_shipping_over'  => 250.00,
 
     // Course demonstration: payments are simulated and real payment services are never contacted.

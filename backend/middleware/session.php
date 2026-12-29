@@ -1,5 +1,5 @@
 <?php
-const REMEMBER_COOKIE = 'footvault_remember';
+const REMEMBER_COOKIE = 'kickzone_remember';
 const REMEMBER_DAYS = 30;
 
 function is_https(): bool
@@ -12,7 +12,7 @@ function start_session(): void
     if (session_status() === PHP_SESSION_ACTIVE) return;
     ini_set('session.use_strict_mode', '1');
     ini_set('session.use_only_cookies', '1');
-    session_name('footvault_session');
+    session_name('kickzone_session');
     session_set_cookie_params([
         'lifetime' => 0, 'path' => '/', 'secure' => is_https(), 'httponly' => true, 'samesite' => 'Lax',
     ]);

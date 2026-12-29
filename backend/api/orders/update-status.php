@@ -36,9 +36,13 @@ if ($to === 'refunded') {
         : 'Order cancelled and stock returned.';
 } else {
     if ($from === 'cancelled') $stop('A cancelled order cannot be reopened. The customer needs to order again.');
-    if (array_search($to, ORDER_FLOW) <= array_search($from, ORDER_FLOW)) $stop('This order is already ' . str_replace('_', ' ', $from) . '.');
+    $now = array_search($from, ORDER_FLOW);
+    if (array_search($to, ORDER_FLOW) <= $now) $stop('This order is already ' . str_replace('_', ' ', $from) . '.');
+    // One step at a time, so the customer's tracking never has a gap.
+    if ($to !== ORDER_FLOW[$now + 1]) $stop('The next step for this order is ' . str_replace('_', ' ', ORDER_FLOW[$now + 1]) . '. Steps cannot be skipped.');
     if ($order['payment_method'] !== 'cod' && $order['payment_status'] !== 'paid') $stop('The payment has not been confirmed yet.');
     set_order_status($id, $to, $note, (int) $admin['id']);
+    if ($to === 'confirmed') $message = 'Order approved.';
     if ($to === 'delivered' && $order['payment_method'] === 'cod') {
         query("UPDATE orders SET payment_status = 'paid' WHERE id = ?", [$id]);
         query("UPDATE payments SET payment_status = 'paid' WHERE order_id = ? AND payment_method = 'cod'", [$id]);
