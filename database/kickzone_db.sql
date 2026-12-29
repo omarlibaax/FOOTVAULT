@@ -13,7 +13,7 @@ USE kickzone_db;
 SET NAMES utf8mb4;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS wishlist_items, product_reviews, image_credits, login_attempts, auth_tokens, payments, order_items, orders,
+DROP TABLE IF EXISTS support_messages, wishlist_items, product_reviews, image_credits, login_attempts, auth_tokens, payments, order_items, orders,
   cart_items, carts, product_sizes, product_images, product_categories, products,
   categories, users;
 SET FOREIGN_KEY_CHECKS = 1;

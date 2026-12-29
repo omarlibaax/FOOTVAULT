@@ -1,3 +1,5 @@
+import HelpLink from './HelpLink.jsx'
+
 export function Loading({ label = 'Loading' }) {
   return (
     <div role="status" className="flex min-h-[40vh] items-center justify-center">
@@ -21,6 +23,7 @@ export function LoadError({ error, retry }) {
   return (
     <Message title="This did not load" text={error.message}>
       {retry && <button className="btn-line" onClick={retry}>Try again</button>}
+      <HelpLink error={error} />
     </Message>
   )
 }

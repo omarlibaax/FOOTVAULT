@@ -89,6 +89,7 @@ export default function Navbar() {
           <li><Link className="block py-2 hover:text-white" to={user ? '/account' : '/login'}>{user ? 'Your account' : 'Sign in'}</Link></li>
           <li><Link className="block py-2 hover:text-white" to="/account/wishlist">Your wishlist</Link></li>
           <li><Link className="block py-2 hover:text-white" to="/track">Track an order</Link></li>
+          <li><Link className="block py-2 hover:text-white" to="/contact">Contact us</Link></li>
           <li><ThemeToggle label className="flex w-full items-center gap-3 py-2 hover:text-white" /></li>
           {user?.role === 'admin' && <li><Link className="block py-2 hover:text-white" to="/admin">Admin dashboard</Link></li>}
         </ul>

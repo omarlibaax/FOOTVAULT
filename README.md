@@ -30,7 +30,8 @@ You need XAMPP (PHP 8+) and Node.js 18+.
    Then import `database/upgrade_sports_store.sql`, followed by `database/catalog_2026_27.sql`, in that order. They add
    boots, balls, socks, referee, training and fitness products. Last, import
    `database/upgrade_demo_orders.sql`, which adds demo payments, tracking history and notifications. These three can be run
-   again and keep your orders and edits.
+   again and keep your orders and edits. Finally import `database/add_support_messages.sql`, for the Contact us page and the
+   admin's Messages page. A shop that is already installed only needs this last file.
    Importing `kickzone_db.sql` again resets the shop: every order, customer and product change is lost.
 
    Already have a working shop and only need the new prices? Import `database/update_prices.sql` alone. Orders and accounts stay.
@@ -142,7 +143,7 @@ KICKZONE/
     helpers/         Validation, cart pricing, orders, demo payments
     uploads/         Product images
   database/          kickzone_db.sql, add_jerseys_2020_2026.sql, upgrade_sports_store.sql, catalog_2026_27.sql,
-                     upgrade_demo_orders.sql
+                     upgrade_demo_orders.sql, add_support_messages.sql
 ```
 
 ## API
@@ -162,6 +163,7 @@ Requests that change data need the `X-CSRF-Token` header with the token from `GE
 | Orders | `POST orders/create, track` · `GET orders/index, show?id=` · admin: `PUT orders/update-status` |
 | Payments | `GET payments/methods` · `POST payments/demo` (simulated; `outcome` is `approve`, `decline` or `low_balance`) |
 | Notifications | `GET notifications/index` · `PUT notifications/read` (`id` or `all: true`) |
+| Help messages | `POST support/create` (guests too) · `GET support/index` (your own; admin: `scope=all`) · admin: `PUT support/update` (`reply` or `status`) |
 | Customers (admin) | `GET customers/index, show?id=` · `PUT customers/update` |
 | Dashboard (admin) | `GET admin/dashboard?days=30` |
 
@@ -184,6 +186,7 @@ The tables follow the project brief, with these extras:
 - `image_credits` names the author and licence of each openly licensed photo. The product page shows it. Keep these rows as long as the photo is used.
 - `orders` stores the customer's contact details, district and city, country, subtotal and shipping fee. `user_id` is empty for guests.
 - `order_status_history` keeps every status an order has had. `notifications` holds the in-app messages.
+- `support_messages` holds the messages from the Contact us page, with the page and the error when the customer reports a problem.
 - `payments` has `is_demo`, `payer_phone` and `failure_reason`. There is one row for each try.
 - `users.is_active` lets an admin block an account.
 - `auth_tokens` holds "remember me" sign-ins, and `login_attempts` slows down password guessing.

@@ -21,11 +21,11 @@ export default function Notifications() {
       <ul className="card divide-y divide-line">
         {notifications.map((n) => (
           <li key={n.id}>
-            <Link to={n.order_id ? `/order/${n.order_id}` : '/account'} onClick={() => { if (!n.is_read) read(n.id) }} className="flex items-start gap-3 p-4 hover:bg-raised">
+            <Link to={n.order_id ? `/order/${n.order_id}` : '/contact'} onClick={() => { if (!n.is_read) read(n.id) }} className="flex items-start gap-3 p-4 hover:bg-raised">
               <span className={`mt-2 h-2 w-2 shrink-0 rounded-full ${n.is_read ? '' : 'bg-accent'}`} />
               <span className="min-w-0 flex-1">
                 <span className={`block ${n.is_read ? 'text-mute' : 'font-semibold'}`}>{n.title}{!n.is_read && <span className="sr-only"> (unread)</span>}</span>
-                <span className="block text-sm text-mute">{n.message}</span>
+                <span className="block whitespace-pre-line break-words text-sm text-mute">{n.message}</span>
                 <time className="mt-1 block text-[13px] text-faint">{dateTime(n.created_at)}</time>
               </span>
             </Link>

@@ -7,6 +7,7 @@ import ProductForm from './ProductForm.jsx'
 import Categories from './Categories.jsx'
 import Orders from './Orders.jsx'
 import OrderView from './OrderView.jsx'
+import Messages from './Messages.jsx'
 import Customers from './Customers.jsx'
 import CustomerView from './CustomerView.jsx'
 
@@ -21,6 +22,7 @@ export default function AdminApp() {
         <Route path="categories" element={<Categories />} />
         <Route path="orders" element={<Orders />} />
         <Route path="orders/:id" element={<OrderView />} />
+        <Route path="messages" element={<Messages />} />
         <Route path="customers" element={<Customers />} />
         <Route path="customers/:id" element={<CustomerView />} />
         <Route path="*" element={<NotFound />} />

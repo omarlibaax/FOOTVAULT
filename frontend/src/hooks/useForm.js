@@ -27,7 +27,7 @@ export function useForm(initial) {
       await action(values)
     } catch (error) {
       setErrors(error.errors || {})
-      toast.error(error.message)
+      toast.error(error.message, error)
       const first = Object.keys(error.errors || {})[0]
       if (first) setTimeout(() => document.querySelector(`[name="${first}"]`)?.focus(), 0)
     } finally {

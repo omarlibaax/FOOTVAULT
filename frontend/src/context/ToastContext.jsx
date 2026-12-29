@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import { CheckCircle2, CircleAlert, X } from 'lucide-react'
+import HelpLink from '../components/HelpLink.jsx'
 
 const ToastContext = createContext(null)
 export const useToast = () => useContext(ToastContext)
@@ -12,11 +13,12 @@ export function ToastProvider({ children }) {
   const show = useCallback((message, kind, action) => {
     const id = nextId++
     setToasts((t) => [...t.slice(-2), { id, message, kind, action }])
-    setTimeout(() => dismiss(id), kind === 'error' ? 6500 : 4000)
+    setTimeout(() => dismiss(id), action && kind === 'error' ? 12000 : kind === 'error' ? 6500 : 4000)
   }, [dismiss])
   const api = useMemo(() => ({
     success: (message, action) => show(message, 'success', action),
-    error: (message) => show(message, 'error'),
+    // When the shop itself failed (not a form mistake), the customer can report it from here.
+    error: (message, cause) => show(message, 'error', cause && (cause.status === 0 || cause.status >= 500) && <HelpLink error={cause} className="link" />),
   }), [show])
 
   return (

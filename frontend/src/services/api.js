@@ -123,6 +123,13 @@ export const paymentApi = {
   verify: (orderId) => data(http.post('payments/verify.php', { order_id: orderId })),
 }
 
+export const supportApi = {
+  send: (form) => http.post('support/create.php', form),
+  mine: () => get('support/index.php'),
+  list: (params) => get('support/index.php', params),
+  update: (form) => http.put('support/update.php', form),
+}
+
 export const adminApi = {
   dashboard: (days) => get('admin/dashboard.php', { days }),
   customers: (params) => get('customers/index.php', params),

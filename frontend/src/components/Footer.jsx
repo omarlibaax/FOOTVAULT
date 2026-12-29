@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom'
 import Logo from './Logo.jsx'
+import { CONTACT } from '../services/contact.js'
 
 const GROUPS = [
   ['Shop', [['All products', '/shop'], ['Jerseys', '/shop?type=Jersey'], ['Clubs', '/shop?team=club'], ['National teams', '/shop?team=national'], ['Boots', '/shop?category=Football+Boots'], ['Referee equipment', '/shop?category=Referee+Equipment'], ['Sale', '/shop?sale=1']]],
-  ['Orders', [['Track an order', '/track'], ['Your cart', '/cart'], ['Your wishlist', '/account/wishlist'], ['Your account', '/account']]],
+  ['Orders', [['Track an order', '/track'], ['Your cart', '/cart'], ['Your wishlist', '/account/wishlist'], ['Your account', '/account'], ['Contact us', '/contact']]],
 ]
 
 export default function Footer() {
@@ -14,6 +15,11 @@ export default function Footer() {
           <div className="max-w-xs">
             <Logo />
             <p className="mt-4 text-sm text-mute">Football jerseys, boots, referee equipment and training gear.</p>
+            <address className="mt-4 space-y-1.5 text-sm not-italic text-mute">
+              <a className="block hover:text-lime" href={`tel:${CONTACT.phoneLink}`}>{CONTACT.phone}</a>
+              <a className="block break-words hover:text-lime" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+              <p>{CONTACT.place}</p>
+            </address>
           </div>
           <div className="flex gap-16">
             {GROUPS.map(([title, links]) => (

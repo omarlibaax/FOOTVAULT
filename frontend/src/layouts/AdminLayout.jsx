@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { ExternalLink, LayoutDashboard, LogOut, Menu, Package, Shirt, Tags, Users } from 'lucide-react'
+import { ExternalLink, LayoutDashboard, LogOut, Menu, MessageSquare, Package, Shirt, Tags, Users } from 'lucide-react'
 import Logo from '../components/Logo.jsx'
 import ThemeToggle from '../components/ThemeToggle.jsx'
 import Drawer from '../components/Drawer.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
-import { orderApi } from '../services/api.js'
+import { orderApi, supportApi } from '../services/api.js'
 
 const LINKS = [
   ['Dashboard', '/admin', LayoutDashboard],
@@ -13,6 +13,7 @@ const LINKS = [
   ['Products', '/admin/products', Shirt],
   ['Categories', '/admin/categories', Tags],
   ['Customers', '/admin/customers', Users],
+  ['Messages', '/admin/messages', MessageSquare],
 ]
 
 function Nav({ waiting }) {
@@ -25,7 +26,7 @@ function Nav({ waiting }) {
         {LINKS.map(([label, to, Icon]) => (
           <NavLink key={to} to={to} end={to === '/admin'} className={({ isActive }) => `${item} ${isActive ? 'bg-raised font-semibold text-lime' : 'text-mute hover:bg-panel hover:text-white'}`}>
             <Icon size={18} strokeWidth={1.75} aria-hidden /> {label}
-            {label === 'Orders' && waiting > 0 && <span className="ml-auto rounded-full bg-lime px-2 text-xs font-semibold leading-5 text-ink">{waiting}<span className="sr-only"> waiting for approval</span></span>}
+            {waiting[label] > 0 && <span className="ml-auto rounded-full bg-lime px-2 text-xs font-semibold leading-5 text-ink">{waiting[label]}<span className="sr-only"> waiting</span></span>}
           </NavLink>
         ))}
       </nav>
@@ -42,14 +43,20 @@ function Nav({ waiting }) {
 export default function AdminLayout() {
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
-  const [waiting, setWaiting] = useState(0)
-  // Orders that wait for approval: checked on every page, after each step and twice a minute.
+  const [waiting, setWaiting] = useState({ Orders: 0, Messages: 0 })
+  // Orders that wait for approval and new messages: checked on every page, after each step and twice a minute.
   useEffect(() => {
-    const count = () => { if (!document.hidden) orderApi.list({ scope: 'all', status: 'to_approve', per_page: 1 }).then((d) => setWaiting(d.pagination.total)).catch(() => {}) }
+    const set = (label, total) => setWaiting((w) => ({ ...w, [label]: total }))
+    const count = () => {
+      if (document.hidden) return
+      orderApi.list({ scope: 'all', status: 'to_approve', per_page: 1 }).then((d) => set('Orders', d.pagination.total)).catch(() => {})
+      supportApi.list({ scope: 'all', status: 'new', per_page: 1 }).then((d) => set('Messages', d.waiting)).catch(() => {})
+    }
     count()
     const timer = setInterval(count, 30000)
     window.addEventListener('orders-changed', count)
-    return () => { clearInterval(timer); window.removeEventListener('orders-changed', count) }
+    window.addEventListener('messages-changed', count)
+    return () => { clearInterval(timer); window.removeEventListener('orders-changed', count); window.removeEventListener('messages-changed', count) }
   }, [pathname])
   useEffect(() => { setOpen(false); window.scrollTo(0, 0) }, [pathname])
   return (

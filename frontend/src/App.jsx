@@ -12,6 +12,7 @@ import Checkout from './pages/Checkout.jsx'
 import Order from './pages/Order.jsx'
 import DemoPayment from './pages/DemoPayment.jsx'
 import TrackOrder from './pages/TrackOrder.jsx'
+import Contact from './pages/Contact.jsx'
 import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
 import NotFound from './pages/NotFound.jsx'
@@ -38,6 +39,7 @@ export default function App() {
           <Route path="order/:id" element={<Order />} />
           <Route path="pay/:id" element={<DemoPayment />} />
           <Route path="track" element={<TrackOrder />} />
+          <Route path="contact" element={<Contact />} />
           <Route path="login" element={<Login />} />
           <Route path="register" element={<Register />} />
           <Route path="account" element={<ProtectedRoute><AccountLayout /></ProtectedRoute>}>
